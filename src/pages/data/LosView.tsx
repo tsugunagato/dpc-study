@@ -70,7 +70,7 @@ export function LosView() {
         })}
       </ul>
       <p className="mt-3 text-[12px] leading-5 text-muted-foreground">
-        「—」は、元の表で値が空欄（該当なし、または件数が少なく非表示）のものです。
+        「—」は、元の表で値が空欄（該当なし、または件数が少なく非表示）であることを示します。
       </p>
       <DatasetSource meta={data} />
     </section>

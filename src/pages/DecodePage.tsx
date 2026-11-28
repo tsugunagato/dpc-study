@@ -151,7 +151,7 @@ function Decoded({ code, t }: { code: string; t: Tensu }) {
           <h3 className="mb-2 text-[14px] font-bold">入院期間と1日当たりの点数</h3>
           {points[0] == null ? (
             <p className="text-[14px] leading-6">
-              点数の設定がない分類です。<strong>包括評価の対象外</strong>で、出来高で算定します。
+              点数の設定がない分類です。<strong>包括評価の対象外</strong>のため、出来高で算定します。
             </p>
           ) : (
             <table className="w-full text-[13px] leading-6">
@@ -207,7 +207,7 @@ export function DecodePage() {
     <>
       <PageHeader
         title="DPCコード解読"
-        lead="14桁の診断群分類番号を、桁ごとの意味に分けて表示します。コードの一部や、病名・手術名でも探せます。"
+        lead="14桁の診断群分類番号を、桁ごとの意味に分けて表示します。コードの一部や、病名・手術名でも検索できます。"
         back={{ to: '/search', label: '調べる' }}
       />
       <div className="relative mb-2">

@@ -27,7 +27,7 @@ export function MdcView() {
   return (
     <section>
       <p className="mb-3 text-[14px] leading-6 text-muted-foreground">
-        退院患者のMDC（主要診断群）別の割合です。施設類型を切り替えて、病院の種類による患者の構成の違いを見てみましょう。
+        退院患者のMDC（主要診断群）別の割合です。施設類型を切り替えると、病院の種類ごとの患者構成の違いがわかります。
       </p>
       <Chips options={facilityTypes} value={type} onChange={setType} label="施設類型" />
       <h3 className="mb-3 text-[15px] font-bold">{type}（令和6年度）</h3>

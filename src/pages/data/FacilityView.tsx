@@ -30,7 +30,7 @@ export function FacilityView() {
   return (
     <section>
       <p className="mb-3 text-[14px] leading-6 text-muted-foreground">
-        退院患者調査に参加した病院の一覧（施設概要表）です。「病院類型」は、どの年度にDPC制度に参加したか、またはDPC準備病院・出来高算定病院になったかを表します。
+        退院患者調査に参加した病院の一覧（施設概要表）です。「病院類型」は、DPC制度に参加した年度、またはDPC準備病院・出来高算定病院になった年度を表します。
       </p>
       <div className="mb-2 flex gap-2">
         <div className="relative flex-1">
@@ -86,7 +86,7 @@ export function FacilityView() {
         ))}
       </ul>
       <p className="mt-3 text-[12px] leading-5 text-muted-foreground">
-        病床数は医療保険の対象病床に限ります。提出月数は令和6年6月〜令和7年5月の様式1の提出月数です（元資料の注記より）。
+        病床数は医療保険の対象病床に限ります。提出月数は、令和6年6月〜令和7年5月に様式1を提出した月数です（元資料の注記より）。
       </p>
       <DatasetSource meta={data} />
     </section>
