@@ -117,28 +117,25 @@ export function FileDetail({ id }: { id: string }) {
 }
 
 function ColumnTable({ rows }: { rows: Column[] }) {
+  // スマホで横スクロールさせないよう、1項目ずつ縦に並べる
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <table className="w-full min-w-[36rem] border-collapse text-[13px] leading-5">
-        <thead className="bg-muted/70">
-          <tr>
-            <th className="w-16 px-2 py-2 text-left font-medium">No</th>
-            <th className="w-40 px-2 py-2 text-left font-medium">項目名</th>
-            <th className="w-44 px-2 py-2 text-left font-medium">形式</th>
-            <th className="px-2 py-2 text-left font-medium">内容（要約）</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((c, i) => (
-            <tr key={i} className="border-t align-top">
-              <td className="px-2 py-2 font-mono text-[12px] whitespace-nowrap text-muted-foreground">{c.no ?? ''}</td>
-              <td className="px-2 py-2 font-medium">{c.name}</td>
-              <td className="px-2 py-2 text-muted-foreground">{c.format ?? ''}</td>
-              <td className="px-2 py-2">{c.meaning ?? ''}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <ol className="divide-y rounded-lg border bg-card">
+      {rows.map((c, i) => (
+        <li key={i} className="space-y-0.5 px-3 py-2.5">
+          <p className="flex items-baseline gap-2">
+            {c.no != null && (
+              <span className="shrink-0 font-mono text-[12px] text-muted-foreground tabular-nums">{c.no}</span>
+            )}
+            <span className="text-[14px] font-semibold">{c.name}</span>
+          </p>
+          {c.format && (
+            <p className="text-[12px] leading-5 text-muted-foreground">
+              {c.format.replace(/（累積\d+）/g, '')}
+            </p>
+          )}
+          {c.meaning && <p className="text-[13px] leading-6">{c.meaning}</p>}
+        </li>
+      ))}
+    </ol>
   )
 }

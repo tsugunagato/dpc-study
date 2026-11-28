@@ -13,3 +13,6 @@ data/raw/
 *.pdf
 .venv/
 __pycache__/
+
+# ローカルのエディタ・エージェント設定
+.claude/
