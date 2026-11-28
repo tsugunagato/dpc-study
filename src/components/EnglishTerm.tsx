@@ -3,7 +3,7 @@ import { Minus, Plus } from 'lucide-react'
 import type { EnglishWord } from '@/content/types'
 import { RichText } from './RichText'
 
-/** 英語の略語の内訳。初めは閉じていて、＋／−ボタンで開け閉めする */
+/** 英語の略語の内訳。初めは閉じていて、＋／−の小さなバッジで開け閉めする */
 export function EnglishTerm({
   term,
   full,
@@ -19,22 +19,20 @@ export function EnglishTerm({
   const id = useId()
   const Icon = open ? Minus : Plus
   return (
-    <div className="rounded-lg border border-dashed border-primary/40">
+    <div>
       <button
         type="button"
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-start gap-2 px-3 py-2 text-left text-[13px] leading-5 text-primary hover:bg-primary/5"
+        className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-[12px] leading-5 font-medium text-primary hover:bg-primary/15"
       >
-        <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
-        <span>
-          <span className="font-medium">英語の意味：{term}</span>
-          <span className="block text-muted-foreground">{full}</span>
-        </span>
+        <Icon className="size-3.5" aria-hidden />
+        英語の意味：{term}
       </button>
       {open && (
-        <div id={id} className="space-y-2 border-t border-dashed border-primary/30 px-3 py-2.5">
+        <div id={id} className="mt-2 space-y-2 rounded-lg bg-muted px-3 py-2.5">
+          <p className="font-mono text-[12px] leading-5 text-muted-foreground">{full}</p>
           <dl className="space-y-2.5">
             {words.map((x) => (
               <div key={x.w}>
