@@ -10,10 +10,10 @@ DPCデータ（DPCの評価・検証等に係る調査で病院が提出する�
 
 | タブ | 内容 |
 |---|---|
-| 学ぶ | DPC/PDPSの全体像、病院の種類、データ提出の流れ、NDBとの関係 |
+| 学ぶ | DPC/PDPSの全体像、病院の種類、医療機関別係数のしくみ、データ提出の流れ、レセプトと集計単位、施設基準と重症度、医療・看護必要度、病床機能報告と外来機能報告、NDBとの関係 |
 | 図鑑 | 提出ファイル8種類（様式1・様式3・様式4・Hファイル・入院EF統合・外来EF統合・Dファイル・Kファイル）、結合キー、結合のサンプル（SQL） |
 | 調べる | 用語集（検索付き）、DPCコード解読（14桁を桁ごとに読む）、出典リンク集 |
-| データ | 令和6年度退院患者調査の公開集計ビューア（MDC構成比・診断群分類別在院日数・病院一覧・二次医療圏別） |
+| データ | 令和6年度退院患者調査の公開集計ビューア（MDC構成比・診断群分類別在院日数・病院一覧・二次医療圏別）と、令和8年度係数告示の病院別係数 |
 | クイズ | 各章5問のクイズと単語カード。進み具合は端末の localStorage に保存 |
 
 ## 開発
@@ -33,7 +33,7 @@ npm run build    # dist/ に静的ファイルを出力
 
 | ファイル | 中身 |
 |---|---|
-| `src/content/chapters.ts` | 学ぶタブの章 |
+| `src/content/chapters/` | 学ぶタブの章（1章1ファイル） |
 | `src/content/files.ts` | 図鑑の説明・用途・落とし穴・結合キー |
 | `src/content/file-columns.json` | 図鑑の項目一覧（実施説明資料から転記） |
 | `src/content/glossary.ts` | 用語集 |
@@ -52,6 +52,9 @@ uv run --with openpyxl python scripts/xlsx_to_json.py --download
 
 # DPCコード解読ツール用（診断群分類（DPC）電子点数表）
 uv run --with openpyxl python scripts/dpc_tensu_to_json.py data/raw/001769153.xlsx
+
+# 係数ビュー用（令和8年厚生労働省告示第99号の PDF）
+uv run --with pymupdf python scripts/keisu_kokuji_to_json.py data/raw/001675969.pdf
 ```
 
 電子点数表は更新されることがあります。新しい版を使うときは、`scripts/dpc_tensu_to_json.py` の `SOURCE` を書き換えてから実行してください。

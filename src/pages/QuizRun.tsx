@@ -12,6 +12,21 @@ import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
 import { NotFound } from './NotFound'
 
+/** 問題 id から決まる並び順（毎回同じ順で、原稿の正解位置に偏らない） */
+function shuffledOrder(id: string, n: number): number[] {
+  let h = 2166136261 ^ 29 // 29：45問で正解の位置がA〜Dにほぼ均等になる値
+  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
+  const order = Array.from({ length: n }, (_, i) => i)
+  for (let i = n - 1; i > 0; i--) {
+    h = Math.imul(h ^ (h >>> 15), 2246822507)
+    h = Math.imul(h ^ (h >>> 13), 3266489909)
+    h = (h ^ (h >>> 16)) >>> 0
+    const j = h % (i + 1)
+    ;[order[i], order[j]] = [order[j], order[i]]
+  }
+  return order
+}
+
 export function QuizRun({ chapter }: { chapter: string }) {
   const meta = quizChapters.find((c) => c.id === chapter)
   const list = questions.filter((q) => q.chapter === chapter)
@@ -60,7 +75,9 @@ export function QuizRun({ chapter }: { chapter: string }) {
     )
   }
 
-  const q = list[index]
+  const base = list[index]
+  const order = shuffledOrder(base.id, base.choices.length)
+  const q = { ...base, choices: order.map((i) => base.choices[i]), answer: order.indexOf(base.answer) }
   const answered = picked !== null
   const choose = (i: number) => {
     if (answered) return
