@@ -83,7 +83,7 @@ function BlockView({ block }: { block: Block }) {
       return (
         <figure className="space-y-1">
           {block.caption && <figcaption className="text-sm font-medium">{block.caption}</figcaption>}
-          <div className="overflow-x-auto rounded-lg border">
+          <div className="overflow-x-auto rounded-lg border bg-card">
             <table className="w-full min-w-max border-collapse text-[13px] leading-5">
               <thead className="bg-muted/70">
                 <tr>
