@@ -43,6 +43,13 @@ export function FilesIndex() {
           どの項目でファイルをつなげるかをまとめた図です。項目名は実施説明資料の表記です。
         </p>
         <JoinDiagram joins={joins} />
+        <a
+          href={href('/files/sql')}
+          className="mt-4 flex items-center justify-between rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-[14px] font-medium text-primary hover:bg-primary/10"
+        >
+          結合のサンプル（SQL）を見る
+          <ChevronRight className="size-4" aria-hidden />
+        </a>
       </section>
       <SourceList refs={[{ id: 'spec', page: '5〜10、19〜244ページ' }]} />
     </>

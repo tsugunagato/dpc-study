@@ -5,6 +5,7 @@ import { LearnIndex } from '@/pages/LearnIndex'
 import { ChapterPage } from '@/pages/ChapterPage'
 import { FilesIndex } from '@/pages/FilesIndex'
 import { FileDetail } from '@/pages/FileDetail'
+import { SqlPage } from '@/pages/SqlPage'
 import { SearchPage } from '@/pages/SearchPage'
 import { SourcesPage } from '@/pages/SourcesPage'
 import { DataPage } from '@/pages/DataPage'
@@ -19,6 +20,7 @@ function route(path: string) {
     case 'learn':
       return sub ? <ChapterPage key={sub} id={sub} /> : <LearnIndex />
     case 'files':
+      if (sub === 'sql') return <SqlPage />
       return sub ? <FileDetail key={sub} id={sub} /> : <FilesIndex />
     case 'search':
       return sub === 'sources' ? <SourcesPage /> : <SearchPage />
