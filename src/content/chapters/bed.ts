@@ -26,6 +26,18 @@ export const bedChapter: Chapter = {
             'どの機能を選んでも、診療報酬上の入院料の選択には影響しない',
           ],
         },
+        {
+          type: 'english',
+          term: 'G-MIS',
+          full: 'Gathering Medical Information System',
+          words: [
+            { w: 'Gathering', meaning: '集めること', nuance: '国が医療機関から情報を集める' },
+            { w: 'Medical', meaning: '医療の' },
+            { w: 'Information', meaning: '情報', nuance: '病床機能報告など、医療機関が報告する情報' },
+            { w: 'System', meaning: 'システム', nuance: '国のシステム' },
+          ],
+          note: '日本語の名前は「医療機関等情報支援システム」で、Gathering（集める）とは表現が異なります。',
+        },
       ],
     },
     {
@@ -152,5 +164,6 @@ export const bedChapter: Chapter = {
     { id: 'gairaiTop' },
     { id: 'gairaiGuide', page: '2〜11ページ' },
     { id: 'kousouGuide', page: '8、25〜27ページ' },
+    { id: 'gmis' },
   ],
 }

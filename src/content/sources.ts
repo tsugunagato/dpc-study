@@ -243,6 +243,19 @@ export const sources: Source[] = [
     url: 'https://www.mhlw.go.jp/toukei/sippei/dl/icdabc_r07.pdf',
     usedFor: '英語の意味（ICDの正式名称と目的、ICD-10の章立て）',
   },
+  {
+    id: 'ndbGuide',
+    title: '匿名医療保険等関連情報データベース（NDB）の利用に関するガイドライン',
+    edition: '第３.１版',
+    url: 'https://www.mhlw.go.jp/content/12400000/001480184.pdf',
+    usedFor: '英語の意味（NDBとHICの英語名）',
+  },
+  {
+    id: 'gmis',
+    title: '医療機関等情報支援システム（G-MIS）：Gathering Medical Information System',
+    url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000121431_00130.html',
+    usedFor: '英語の意味（G-MISの英語名）',
+  },
 ]
 
 const byId = new Map(sources.map((s) => [s.id, s]))

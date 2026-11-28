@@ -40,9 +40,13 @@ export function EnglishTerm({
                 <dd className="text-[13px] leading-6 text-foreground/85">
                   <span className="text-muted-foreground">意味：</span>
                   {x.meaning}
-                  <br />
-                  <span className="text-muted-foreground">この文脈では：</span>
-                  <RichText text={x.nuance} />
+                  {x.nuance && (
+                    <>
+                      <br />
+                      <span className="text-muted-foreground">この文脈では：</span>
+                      <RichText text={x.nuance} />
+                    </>
+                  )}
                 </dd>
               </div>
             ))}

@@ -22,6 +22,22 @@ export const ndbChapter: Chapter = {
           text: 'NDBは、平成20年（2008年）4月に施行された「高齢者の医療の確保に関する法律」に基づくデータベースです。医療費適正化計画の作成・実施・評価のための調査・分析に使われます。',
         },
         {
+          type: 'english',
+          term: 'NDB',
+          full: 'National Database of Health Insurance Claims',
+          words: [
+            { w: 'National', meaning: '国の・全国の', nuance: '国が全国のレセプトを集めたもの' },
+            { w: 'Database', meaning: 'データベース' },
+            { w: 'Health Insurance', meaning: '医療保険', nuance: '公的医療保険' },
+            {
+              w: 'Claims',
+              meaning: '請求',
+              nuance: 'レセプト（診療報酬明細書）のこと。病院が医療保険へ請求する医療費の明細',
+            },
+          ],
+          note: '日本語の正式名称は「匿名医療保険等関連情報データベース」です。',
+        },
+        {
           type: 'p',
           text: 'DPCデータには、レセプトだけでは分からない情報も含まれます。たとえば、様式1の「医療資源を最も投入した傷病名」のような病名の区別や、Hファイルの「重症度、医療・看護必要度」です。その代わり、対象はDPC調査に参加している病院の入院・外来に限られます。',
         },
@@ -76,6 +92,24 @@ export const ndbChapter: Chapter = {
           type: 'p',
           text: '令和2年（2020年）10月の法改正以降、NDBと介護DB・DPCDBなどの**連結解析**が進められています。あわせて、クラウド上の解析基盤である「医療・介護データ等解析基盤（HIC）」の整備も進められています。',
         },
+        {
+          type: 'english',
+          term: 'HIC',
+          full: 'Healthcare Intelligence Cloud',
+          words: [
+            {
+              w: 'Healthcare',
+              meaning: '医療・保健',
+              nuance: '日本語の名前では「医療・介護データ等」。英語名に「介護」は入っていない',
+            },
+            {
+              w: 'Intelligence',
+              meaning: '知性。ITでは、分析で得た知見（BIと同様）',
+              nuance: 'データ解析。日本語の名前の「解析」にあたる',
+            },
+            { w: 'Cloud', meaning: 'クラウド', nuance: 'クラウド上に用意された解析基盤' },
+          ],
+        },
       ],
     },
     {
@@ -101,5 +135,5 @@ export const ndbChapter: Chapter = {
       ],
     },
   ],
-  sources: [{ id: 'ndb' }, { id: 'dpcdb' }, { id: 'r6Results' }],
+  sources: [{ id: 'ndb' }, { id: 'dpcdb' }, { id: 'r6Results' }, { id: 'ndbGuide', page: '5ページ' }],
 }

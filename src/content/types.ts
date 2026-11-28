@@ -38,6 +38,8 @@ export type SourceId =
   | 'kantoJuri'
   | 'chuikyoR5Dpc'
   | 'icdAbc'
+  | 'ndbGuide'
+  | 'gmis'
 
 export type Source = {
   id: SourceId
@@ -66,7 +68,7 @@ export type Block =
   | { type: 'english'; term: string; full: string; words: EnglishWord[]; note?: string }
 
 /** 英単語1つ分。meaning は辞書的な意味、nuance はこの文脈での意味合い */
-export type EnglishWord = { w: string; meaning: string; nuance: string }
+export type EnglishWord = { w: string; meaning: string; nuance?: string }
 
 export type FigureId =
   | 'dpcCode'

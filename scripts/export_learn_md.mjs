@@ -33,7 +33,7 @@ for (const [i, id] of order.entries()) {
       else if (b.type === 'code') out.push('```\n' + b.text + '\n```\n' + (b.caption ? `（${b.caption}）\n` : ''))
       else if (b.type === 'link') out.push(`［リンク：${b.label}］\n`)
       else if (b.type === 'note') out.push(`> **${b.title ?? '注'}**：${b.text}\n`)
-      else if (b.type === 'english') out.push(`［英語の意味（開閉）：${b.term} = ${b.full}］\n` + b.words.map((x) => `- ${x.w}：${x.meaning}／${x.nuance}`).join('\n') + '\n' + (b.note ? `（${b.note}）\n` : ''))
+      else if (b.type === 'english') out.push(`［英語の意味（開閉）：${b.term} = ${b.full}］\n` + b.words.map((x) => `- ${x.w}：${x.meaning}` + (x.nuance ? `／${x.nuance}` : '')).join('\n') + '\n' + (b.note ? `（${b.note}）\n` : ''))
       else if (b.type === 'figure') out.push(`［図］${FIG[b.id]}\n（図の説明：${b.caption}）\n`)
       else if (b.type === 'table') {
         const rows = [b.head, b.head.map(() => '---'), ...b.rows]
