@@ -24,6 +24,18 @@ export type SourceId =
   | 'chuikyoR8Hyoka'
   | 'kobetsuR8'
   | 'chuikyoR6Dpc'
+  | 'bedTop'
+  | 'bedManual'
+  | 'bedYoshiki1'
+  | 'bedYoshiki2'
+  | 'bedOpen'
+  | 'gairaiTop'
+  | 'gairaiGuide'
+  | 'kousouGuide'
+  | 'kihonKokuji'
+  | 'kihonTsuchi'
+  | 'tokukeiTsuchi'
+  | 'kantoJuri'
 
 export type Source = {
   id: SourceId
@@ -111,4 +123,4 @@ export type Question = {
   sources: SourceRef[]
 }
 
-export type QuizChapterId = 'overview' | 'hospitals' | 'keisu' | 'flow' | 'receipt' | 'ndb' | 'files'
+export type QuizChapterId = 'overview' | 'hospitals' | 'keisu' | 'flow' | 'receipt' | 'shisetsu' | 'bed' | 'ndb' | 'files'
