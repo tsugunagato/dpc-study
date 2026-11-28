@@ -45,8 +45,9 @@ export default function App() {
       <div className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto flex h-12 max-w-2xl items-center gap-2 px-4">
           <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="size-6 rounded-md" />
-          <a href="#/learn" className="text-[15px] font-bold">
-            DPCデータ学習ノート
+          <a href="#/learn" className="flex items-baseline gap-2">
+            <span className="text-[16px] font-bold tracking-wide">Chart</span>
+            <span className="text-[11px] text-muted-foreground">病院データのしくみ帳</span>
           </a>
           <span className="ml-auto rounded-full border px-2 py-0.5 text-[10px] text-muted-foreground">非公式</span>
         </div>

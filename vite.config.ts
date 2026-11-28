@@ -16,9 +16,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'icon.svg'],
       manifest: {
-        name: 'DPCデータ学習ノート',
-        short_name: 'DPC学習',
-        description: '厚生労働省の公開資料をもとに、DPCデータの構造と制度を学ぶための学習アプリ',
+        name: 'Chart 病院データのしくみ帳',
+        short_name: 'Chart',
+        description: '厚生労働省の公開資料をもとに、DPCデータを入り口に、レセプト・施設基準・病床機能報告・NDBまで、病院データのしくみを学ぶ学習アプリ',
         lang: 'ja',
         start_url: base,
         scope: base,

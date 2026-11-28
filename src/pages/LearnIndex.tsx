@@ -12,8 +12,8 @@ export function LearnIndex() {
   return (
     <>
       <PageHeader
-        title="DPCデータを学ぶ"
-        lead="厚生労働省の公開資料をもとに、DPCデータの制度とファイル構造をエンジニア向けに整理したノートです。上から順に読むと全体がつながります。"
+        title="病院データを学ぶ"
+        lead="厚生労働省の公開資料をもとに、DPCデータを入り口に、レセプト・施設基準・病床機能報告・NDBまで、病院データのしくみをエンジニア向けに整理しました。上から順に読むと全体がつながります。"
       />
       <ol className="space-y-3">
         {chapters.map((c, i) => {
