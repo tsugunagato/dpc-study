@@ -3,6 +3,7 @@ import type { Question, QuizChapterId, SourceRef } from './types'
 export const quizChapters: { id: QuizChapterId; title: string; learnPath: string }[] = [
   { id: 'overview', title: 'DPC/PDPSの全体像', learnPath: '/learn/overview' },
   { id: 'hospitals', title: '病院の種類', learnPath: '/learn/hospitals' },
+  { id: 'keisu', title: '医療機関別係数のしくみ', learnPath: '/learn/keisu' },
   { id: 'flow', title: 'データ提出の流れ', learnPath: '/learn/flow' },
   { id: 'receipt', title: 'レセプトと集計単位', learnPath: '/learn/receipt' },
   { id: 'ndb', title: 'NDBとの関係', learnPath: '/learn/ndb' },
@@ -130,6 +131,72 @@ export const questions: Question[] = [
     explanation:
       '通知の基準には、所定の入院基本料の届出、診療録管理体制加算の届出、DPC調査への適切な参加、（データ／病床）比0.875以上、データの質、コーディング委員会の開催などがあります。病床数・大学附属・救命救急センターは基準に挙がっていません。',
     sources: [{ id: 'sankaTsuchi', page: '1〜3ページ' }],
+  },
+  // 医療機関別係数のしくみ
+  {
+    id: 'keisu-1',
+    chapter: 'keisu',
+    question: '令和8年度の係数告示で、DPC標準病院群（別表第三）の基礎係数が2種類あるのはなぜ？',
+    choices: [
+      'DPC標準病院群が「１」と「２」に分かれたため',
+      '都道府県ごとに基礎係数が違うため',
+      '病床数で基礎係数が決まるため',
+      '告示の誤記のため',
+    ],
+    answer: 0,
+    explanation: '救急車等による入院の実績などの要件を満たすDPC標準病院群１（1.0583）と、それ以外のDPC標準病院群２（1.0283）に分かれました。',
+    sources: [{ id: 'kobetsuR8', page: '218ページ（PDFのページ）' }, { id: 'chuikyoR8Genkyo', page: '3〜4ページ' }],
+  },
+  {
+    id: 'keisu-2',
+    chapter: 'keisu',
+    question: '令和8年度の機能評価係数Ⅱを構成する4つの係数に「含まれない」ものは？',
+    choices: ['保険診療係数', '効率性係数', 'カバー率係数', '地域医療係数'],
+    answer: 0,
+    explanation: '4つは効率性係数・複雑性係数・カバー率係数・地域医療係数です。保険診療係数は令和6年度に廃止されました。',
+    sources: [{ id: 'chuikyoR6Dpc', page: '2ページ' }, { id: 'chuikyoR8Hyoka', page: '1〜2ページ' }],
+  },
+  {
+    id: 'keisu-3',
+    chapter: 'keisu',
+    question: '効率性指数の考え方として正しいものは？',
+    choices: [
+      '患者構成が全DPC病院と同じだと仮定した平均在院日数 ÷ 自院の平均在院日数',
+      '自院の平均在院日数 ÷ 全国の平均在院日数',
+      '病床数 ÷ 入院患者数',
+      '一定症例数以上算定しているDPC数 ÷ 全DPC数',
+    ],
+    answer: 0,
+    explanation: '患者構成の違いを補正したうえで、在院日数を短くする努力を評価します。最後の選択肢はカバー率指数の考え方です。',
+    sources: [{ id: 'chuikyoR8Hyoka', page: '1ページ' }],
+  },
+  {
+    id: 'keisu-4',
+    chapter: 'keisu',
+    question: '激変緩和係数の説明として正しいものは？',
+    choices: [
+      '改定の年度に、病院ごとの推計の診療報酬変動率が2％を超えて変わらないように設定する',
+      '救急医療入院の実績を評価する',
+      '病院群ごとに1つの値が決まる',
+      '毎年度、必ずプラスの値が設定される',
+    ],
+    answer: 0,
+    explanation: '改定のない年度は0です。係数告示にはマイナスの値もあり、増えすぎも減りすぎも調整されます。',
+    sources: [{ id: 'kobetsuR8', page: '219ページ（PDFのページ）' }],
+  },
+  {
+    id: 'keisu-5',
+    chapter: 'keisu',
+    question: '令和8年度に「病院情報の公表」が評価されるのはどこ？',
+    choices: [
+      '地域医療係数の体制評価指数（医療の質向上に向けた取組）',
+      '保険診療係数',
+      '基礎係数',
+      '救急補正係数',
+    ],
+    answer: 0,
+    explanation: '令和5年度までは保険診療係数で評価されていましたが、その廃止に伴い、体制評価指数の「医療の質向上に向けた取組」で評価されるようになりました（0.25P）。',
+    sources: [{ id: 'chuikyoR8Hyoka', page: '5ページ' }],
   },
   // データ提出の流れ
   {

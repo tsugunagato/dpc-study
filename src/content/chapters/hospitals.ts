@@ -37,7 +37,7 @@ export const hospitalsChapter: Chapter = {
         },
         {
           type: 'p',
-          text: '公開集計では、DPC対象病院をさらに**大学病院本院群**・**DPC特定病院群**・**DPC標準病院群**の3つに分けています。',
+          text: '公開集計では、DPC対象病院をさらに**大学病院本院群**・**DPC特定病院群**・**DPC標準病院群**の3つに分けています。この病院群ごとに基礎係数が決まります。令和8年度からは、DPC標準病院群が救急車等による入院の実績などで「１」と「２」に分かれました。',
         },
       ],
     },
@@ -116,6 +116,7 @@ export const hospitalsChapter: Chapter = {
   sources: [
     { id: 'sankaTsuchi', page: '1〜3ページ' },
     { id: 'r6Summary', page: '1ページ' },
+    { id: 'kobetsuR8', page: '218ページ（PDFのページ）' },
     { id: 'spec', page: '5〜10ページ' },
   ],
 }

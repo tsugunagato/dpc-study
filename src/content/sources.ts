@@ -122,6 +122,34 @@ export const sources: Source[] = [
     url: 'https://shinryohoshu.mhlw.go.jp/shinryohoshu/receMenu/doReceInfo',
     usedFor: '記録条件仕様と基本マスターの掲載ページ',
   },
+  {
+    id: 'chuikyoR8Genkyo',
+    title: '令和８年度改定を踏まえたDPC/PDPSの現況（中央社会保険医療協議会 総会 総－７参考１）',
+    edition: '令和８年４月８日',
+    url: 'https://www.mhlw.go.jp/content/10808000/001687587.pdf',
+    usedFor: '医療機関別係数のしくみ（病院群ごとの基礎係数・施設数、激変緩和係数）',
+  },
+  {
+    id: 'chuikyoR8Hyoka',
+    title: '機能評価係数Ⅱ等の評価内容（中央社会保険医療協議会 総会 総－７参考３）',
+    edition: '令和８年４月８日',
+    url: 'https://www.mhlw.go.jp/content/10808000/001687589.pdf',
+    usedFor: '医療機関別係数のしくみ（機能評価係数Ⅱの各指数、救急補正係数、病院情報の公表）',
+  },
+  {
+    id: 'kobetsuR8',
+    title: '個別改定項目について（中央社会保険医療協議会 総会 総－１）',
+    edition: '令和８年２月13日',
+    url: 'https://www.mhlw.go.jp/content/10808000/001655176.pdf',
+    usedFor: '医療機関別係数のしくみ（DPC標準病院群１の要件、評価方法）',
+  },
+  {
+    id: 'chuikyoR6Dpc',
+    title: '中央社会保険医療協議会 総会 総－７－２（令和６年度改定のDPC/PDPS）',
+    edition: '令和６年４月10日',
+    url: 'https://www.mhlw.go.jp/content/12404000/001242939.pdf',
+    usedFor: '医療機関別係数のしくみ（機能評価係数Ⅱの4係数への整理、救急補正係数の独立）',
+  },
 ]
 
 const byId = new Map(sources.map((s) => [s.id, s]))
