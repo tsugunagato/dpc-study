@@ -1,0 +1,19 @@
+{
+  "$comment": "厚生労働省の公開Excelから JSON を作る設定。rows/columns は Excel の行番号（1始まり）と列記号。",
+  "datasets": [
+    {
+      "id": "r6-mdc-composition",
+      "title": "令和６年度DPCの評価・検証等に係る調査「退院患者調査」の結果報告 参考資料１（１０）MDC構成比",
+      "page": "https://www.mhlw.go.jp/stf/shingi2/newpage_00203.html",
+      "url": "https://www.mhlw.go.jp/content/12404000/001718068.xlsx",
+      "sheet": 0,
+      "header_rows": [1, 2],
+      "data_rows": [4, 21],
+      "label_columns": { "B": "mdc" },
+      "value_columns": "C:L",
+      "melt": ["施設類型", "年度"],
+      "value_name": "構成比",
+      "round": 6
+    }
+  ]
+}

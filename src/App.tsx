@@ -1,0 +1,57 @@
+import { useHashPath } from '@/lib/router'
+import { BottomNav } from '@/components/BottomNav'
+import { AppFooter } from '@/components/AppFooter'
+import { LearnIndex } from '@/pages/LearnIndex'
+import { ChapterPage } from '@/pages/ChapterPage'
+import { FilesIndex } from '@/pages/FilesIndex'
+import { FileDetail } from '@/pages/FileDetail'
+import { SearchPage } from '@/pages/SearchPage'
+import { SourcesPage } from '@/pages/SourcesPage'
+import { DataPage } from '@/pages/DataPage'
+import { QuizIndex } from '@/pages/QuizIndex'
+import { QuizRun } from '@/pages/QuizRun'
+import { Flashcards } from '@/pages/Flashcards'
+import { NotFound } from '@/pages/NotFound'
+
+function route(path: string) {
+  const [, top, sub] = path.split('/')
+  switch (top) {
+    case 'learn':
+      return sub ? <ChapterPage key={sub} id={sub} /> : <LearnIndex />
+    case 'files':
+      return sub ? <FileDetail key={sub} id={sub} /> : <FilesIndex />
+    case 'search':
+      return sub === 'sources' ? <SourcesPage /> : <SearchPage />
+    case 'data':
+      return <DataPage />
+    case 'quiz':
+      return sub ? <QuizRun key={sub} chapter={sub} /> : <QuizIndex />
+    case 'cards':
+      return <Flashcards />
+    default:
+      return <NotFound />
+  }
+}
+
+export default function App() {
+  const path = useHashPath()
+  const tabPath = path.startsWith('/cards') ? '/quiz' : path
+  return (
+    <div className="min-h-dvh bg-background">
+      <div className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+        <div className="mx-auto flex h-12 max-w-2xl items-center gap-2 px-4">
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="size-6 rounded-md" />
+          <a href="#/learn" className="text-[15px] font-bold">
+            DPCデータ学習ノート
+          </a>
+          <span className="ml-auto rounded-full border px-2 py-0.5 text-[10px] text-muted-foreground">非公式</span>
+        </div>
+      </div>
+      <main className="mx-auto max-w-2xl px-4 pt-5 pb-24">
+        {route(path)}
+        <AppFooter />
+      </main>
+      <BottomNav path={tabPath} />
+    </div>
+  )
+}

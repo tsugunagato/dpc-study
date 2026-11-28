@@ -1,0 +1,104 @@
+/** 出典の参照。page は PDF のページ番号（資料の通しページ） */
+export type SourceRef = { id: SourceId; page?: string }
+
+export type SourceId =
+  | 'spec'
+  | 'r8Revision'
+  | 'dataKasan'
+  | 'r6Results'
+  | 'r6Summary'
+  | 'pastResults'
+  | 'codingText'
+  | 'santeiTsuchi'
+  | 'keisuKokuji'
+  | 'sankaTsuchi'
+  | 'tensuR8'
+  | 'dpcdb'
+  | 'ndb'
+  | 'pdl'
+
+export type Source = {
+  id: SourceId
+  title: string
+  /** 資料の版・日付・告示番号など */
+  edition?: string
+  url: string
+  /** この資料をアプリのどこで使っているか */
+  usedFor: string
+}
+
+/** 本文ブロック。テキスト中の **太字** だけ解釈する */
+export type Block =
+  | { type: 'p'; text: string }
+  | { type: 'ul'; items: string[] }
+  | { type: 'ol'; items: string[] }
+  | { type: 'table'; caption?: string; head: string[]; rows: string[][]; note?: string }
+  | { type: 'note'; title?: string; text: string }
+  | { type: 'formula'; text: string }
+  | { type: 'code'; text: string; caption?: string }
+
+export type Section = {
+  heading: string
+  blocks: Block[]
+}
+
+export type Chapter = {
+  id: string
+  title: string
+  lead: string
+  sections: Section[]
+  sources: SourceRef[]
+}
+
+export type Column = {
+  no?: number | string
+  name: string
+  format?: string
+  meaning?: string
+}
+
+export type DataFile = {
+  id: string
+  name: string
+  /** タブやバッジで使う短い名前 */
+  short: string
+  /** 1行要約 */
+  summary: string
+  /** 作成する病院 */
+  who: string
+  filename?: string
+  format?: string
+  unitRow: string
+  unitFile: string
+  keys: string[]
+  uses: string[]
+  pitfalls: string[]
+  /** 項目一覧（仕様書から転記） */
+  columns: Column[]
+  columnsNote?: string
+  /** コード一覧や統合前のファイルなど、追加の表 */
+  extra: { title: string; rows: Column[] }[]
+  sources: SourceRef[]
+}
+
+export type Term = {
+  term: string
+  reading: string
+  category: '制度' | '病院' | 'コード' | 'データ' | '提出' | '診療'
+  definition: string
+  sources: SourceRef[]
+  /** 関連する図鑑のファイル id */
+  fileId?: string
+}
+
+export type Question = {
+  id: string
+  chapter: QuizChapterId
+  question: string
+  choices: string[]
+  answer: number
+  explanation: string
+  sources: SourceRef[]
+}
+
+export type QuizChapterId = 'overview' | 'hospitals' | 'flow' | 'ndb' | 'files'

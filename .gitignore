@@ -1,0 +1,15 @@
+node_modules
+dist
+dev-dist
+*.local
+.DS_Store
+*.tsbuildinfo
+
+# 厚労省の元データ（Excel・PDF）はコミットしない。scripts/ で必要な列だけ JSON にして src/data/ に置く
+data/raw/
+*.xlsx
+*.xls
+*.xlsm
+*.pdf
+.venv/
+__pycache__/
