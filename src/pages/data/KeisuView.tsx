@@ -10,6 +10,11 @@ type Keisu = TableDataset & { kino1: [string, number][] }
 
 const tables = ['すべて', '別表第一', '別表第二', '別表第三'] as const
 const LIMIT = 50
+const groupName: Record<string, string> = {
+  別表第一: '大学病院本院群',
+  別表第二: 'DPC特定病院群',
+  別表第三: 'DPC標準病院群',
+}
 const f4 = (v: unknown) => (typeof v === 'number' ? v.toFixed(4) : '—')
 
 function normalize(s: string) {
@@ -45,7 +50,7 @@ export function KeisuView() {
   return (
     <section>
       <p className="mb-3 text-[14px] leading-6 text-muted-foreground">
-        令和8年度の係数告示に載っている、DPC対象病院ごとの係数です。病院名か都道府県で検索できます。機能評価係数Ⅰは病院ごとではなく、届け出た診療料ごとに決まるため、下の一覧に分けて載せています。
+        令和8年度の係数告示に載っている、DPC対象病院ごとの係数です。告示の別表第一〜第三は、それぞれ大学病院本院群・DPC特定病院群・DPC標準病院群の一覧です。病院名か都道府県で検索できます。機能評価係数Ⅰは病院ごとではなく、届け出た診療料ごとに決まるため、下の一覧に分けて載せています。
       </p>
       <div className="mb-4 overflow-x-auto rounded-lg border bg-card">
         <table className="w-full min-w-max text-[12px] leading-5">
@@ -62,7 +67,10 @@ export function KeisuView() {
           <tbody className="tabular-nums">
             {stats.map((s) => (
               <tr key={s.t} className="border-t">
-                <td className="px-3 py-1.5">{s.t}</td>
+                <td className="px-3 py-1.5">
+                  {s.t}
+                  <span className="block text-[11px] text-muted-foreground">{groupName[s.t]}</span>
+                </td>
                 <td className="px-3 py-1.5 text-right">{s.n.toLocaleString('ja-JP')}</td>
                 <td className="px-3 py-1.5 text-right">{f4(s.k2.min)}</td>
                 <td className="px-3 py-1.5 text-right">{f4(s.k2.median)}</td>
@@ -97,7 +105,7 @@ export function KeisuView() {
               <div className="mb-1 flex flex-wrap items-center gap-1.5">
                 <Badge variant="secondary">{r[2]}</Badge>
                 <Badge variant="outline" className="font-normal">
-                  {r[0]}
+                  {groupName[String(r[0])]}
                 </Badge>
                 <span className="ml-auto font-mono text-[11px] text-muted-foreground">{r[1]}</span>
               </div>
