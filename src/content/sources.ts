@@ -229,6 +229,20 @@ export const sources: Source[] = [
     url: 'https://kouseikyoku.mhlw.go.jp/kantoshinetsu/chousa/kijyun.html',
     usedFor: '施設基準と重症度、医療・看護必要度（届出受理状況の公開データ）',
   },
+  {
+    id: 'chuikyoR5Dpc',
+    title: '入院（その５）DPC/PDPSについて（中央社会保険医療協議会 総会 総－２）',
+    edition: '令和５年11月24日',
+    url: 'https://www.mhlw.go.jp/content/12404000/001171199.pdf',
+    usedFor: '英語の意味（DPCとDPC/PDPSの違い）',
+  },
+  {
+    id: 'icdAbc',
+    title: 'ICDのABC（令和７年度版）',
+    edition: '厚生労働省政策統括官（統計・情報システム管理、労使関係担当）',
+    url: 'https://www.mhlw.go.jp/toukei/sippei/dl/icdabc_r07.pdf',
+    usedFor: '英語の意味（ICDの正式名称と目的、ICD-10の章立て）',
+  },
 ]
 
 const byId = new Map(sources.map((s) => [s.id, s]))

@@ -36,6 +36,8 @@ export type SourceId =
   | 'kihonTsuchi'
   | 'tokukeiTsuchi'
   | 'kantoJuri'
+  | 'chuikyoR5Dpc'
+  | 'icdAbc'
 
 export type Source = {
   id: SourceId
@@ -60,6 +62,11 @@ export type Block =
   | { type: 'link'; label: string; to: string }
   /** 図解。中身は components/figures にある。caption は図の下に出す説明 */
   | { type: 'figure'; id: FigureId; caption: string }
+  /** 英語の略語の内訳。＋／−ボタンで開け閉めする（初期は閉じる） */
+  | { type: 'english'; term: string; full: string; words: EnglishWord[]; note?: string }
+
+/** 英単語1つ分。meaning は辞書的な意味、nuance はこの文脈での意味合い */
+export type EnglishWord = { w: string; meaning: string; nuance: string }
 
 export type FigureId =
   | 'dpcCode'

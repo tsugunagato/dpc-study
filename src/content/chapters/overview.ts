@@ -31,6 +31,33 @@ export const overviewChapter: Chapter = {
           text: 'DPC/PDPSは、厚生労働省の資料で「**診断群分類に基づく1日当たり定額報酬算定方式**」と説明される、入院医療費の計算方式です。英語の「Diagnosis Procedure Combination / Per-Diem Payment System」の略です。',
         },
         {
+          type: 'english',
+          term: 'DPC/PDPS',
+          full: 'Diagnosis Procedure Combination / Per-Diem Payment System',
+          words: [
+            {
+              w: 'Diagnosis',
+              meaning: '診断',
+              nuance:
+                '傷病名のこと。14桁のDPCコード（この章の最後で扱う）では1層目「傷病名（主要な傷病名、病態）」にあたり、「医療資源を最も投入した傷病名」で決まる',
+            },
+            {
+              w: 'Procedure',
+              meaning: '手順。医療では手術や処置',
+              nuance: 'DPCコードの2層目「手術（主要な手術）」にあたる。日本のDPCでは、ProcedureよりDiagnosisが上位に置かれている',
+            },
+            {
+              w: 'Combination',
+              meaning: '組み合わせ',
+              nuance: '傷病名と手術・処置などを組み合わせて分類をつくる。DPCだけで「診断群分類」を指す',
+            },
+            { w: 'Per-Diem', meaning: '1日につき（ラテン語由来）', nuance: '1日当たりの点数で計算すること' },
+            { w: 'Payment', meaning: '支払い', nuance: '医療費の支払い。資料では「報酬算定」「支払い」と訳されている' },
+            { w: 'System', meaning: '制度・方式', nuance: '資料によって「算定方式」「支払い方式」「制度」と訳されている' },
+          ],
+          note: '中央社会保険医療協議会（中医協）の資料では、DPCは診断群分類の一種で、それだけでは支払い制度を意味しないとされています。支払いの仕組みまで指すときは、DPC/PDPSと書きます。',
+        },
+        {
           type: 'p',
           text: '患者を病名や手術の有無などで「診断群分類」に振り分けます。分類ごとに決まった1日当たりの点数に、入院日数を掛けて医療費を計算します。システムに置き換えると、「診断群分類点数表」というマスタから日額単価を引き、日数を掛ける仕組みです。',
         },
@@ -153,6 +180,43 @@ export const overviewChapter: Chapter = {
           ],
         },
         {
+          type: 'english',
+          term: 'ICD-10',
+          full: 'International Statistical Classification of Diseases and Related Health Problems, 10th Revision',
+          words: [
+            { w: 'International', meaning: '国際的な', nuance: 'WHOが勧告した分類。国が違っても同じコードで表せる' },
+            {
+              w: 'Statistical',
+              meaning: '統計の',
+              nuance: '疾病、傷害及び死因の統計を国際比較するための分類。DPC/PDPSでも使われている',
+            },
+            { w: 'Classification', meaning: '分類', nuance: '病名を、アルファベットと数字のコードに割り当てる体系' },
+            { w: 'Diseases', meaning: '疾病', nuance: '病気' },
+            {
+              w: 'Related Health Problems',
+              meaning: '関連保健問題',
+              nuance:
+                '病気のほか、けがや、病気・けがそのものではない状態も含む。たとえばICD-10の第XXI章は「健康状態に影響を及ぼす要因及び保健サービスの利用」',
+            },
+            {
+              w: '10th Revision',
+              meaning: '第10回改訂',
+              nuance: 'ICD-10の「10」にあたる。DPC点数表では2013年版が使われている',
+            },
+          ],
+          note: '正式な日本語名は「疾病及び関連保健問題の国際統計分類」です。',
+        },
+        {
+          type: 'english',
+          term: 'MDC',
+          full: 'Major Diagnostic Category',
+          words: [
+            { w: 'Major', meaning: '主要な・大きな', nuance: '18に分ける一番大きなくくり。DPCコードの上2桁' },
+            { w: 'Diagnostic', meaning: '診断の', nuance: '病名の系統で分けること。例：01 神経系疾患' },
+            { w: 'Category', meaning: '区分', nuance: 'MDCの1つ1つが、この区分にあたる' },
+          ],
+        },
+        {
           type: 'figure',
           id: 'dpcCode',
           caption:
@@ -220,6 +284,8 @@ export const overviewChapter: Chapter = {
   ],
   sources: [
     { id: 'codingText', page: '4、8〜10、83ページ' },
+    { id: 'chuikyoR5Dpc', page: '3ページ' },
+    { id: 'icdAbc', page: '4、9ページ' },
     { id: 'santeiTsuchi', page: '4、7〜9、15〜16ページ' },
     { id: 'keisuKokuji', page: '別表第一〜第四' },
     { id: 'chuikyoR8Genkyo', page: '3〜4ページ' },

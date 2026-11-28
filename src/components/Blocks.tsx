@@ -4,6 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { ChevronRight, Info } from 'lucide-react'
 import { href } from '@/lib/router'
 import { figures } from './figures'
+import { EnglishTerm } from './EnglishTerm'
 
 export function Blocks({ blocks }: { blocks: Block[] }) {
   return (
@@ -80,6 +81,8 @@ function BlockView({ block }: { block: Block }) {
           </AlertDescription>
         </Alert>
       )
+    case 'english':
+      return <EnglishTerm term={block.term} full={block.full} words={block.words} note={block.note} />
     case 'figure': {
       const Figure = figures[block.id]
       return (
