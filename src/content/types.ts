@@ -36,6 +36,8 @@ export type Block =
   | { type: 'note'; title?: string; text: string }
   | { type: 'formula'; text: string }
   | { type: 'code'; text: string; caption?: string }
+  /** アプリ内の別ページへのリンク（to はハッシュのパス。例：/files/d） */
+  | { type: 'link'; label: string; to: string }
 
 export type Section = {
   heading: string

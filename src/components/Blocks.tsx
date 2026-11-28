@@ -1,7 +1,8 @@
 import type { Block } from '@/content/types'
 import { RichText } from './RichText'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Info } from 'lucide-react'
+import { ChevronRight, Info } from 'lucide-react'
+import { href } from '@/lib/router'
 
 export function Blocks({ blocks }: { blocks: Block[] }) {
   return (
@@ -58,6 +59,16 @@ function BlockView({ block }: { block: Block }) {
           )}
         </figure>
       )
+    case 'link':
+      return (
+        <a
+          href={href(block.to)}
+          className="flex items-center justify-between rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-[14px] font-medium text-primary hover:bg-primary/10"
+        >
+          {block.label}
+          <ChevronRight className="size-4" aria-hidden />
+        </a>
+      )
     case 'note':
       return (
         <Alert className="border-primary/30 bg-accent/40">
@@ -77,7 +88,13 @@ function BlockView({ block }: { block: Block }) {
               <thead className="bg-muted/70">
                 <tr>
                   {block.head.map((h, i) => (
-                    <th key={i} className="px-3 py-2 text-left font-medium whitespace-nowrap">
+                    <th
+                      key={i}
+                      className={
+                        'px-3 py-2 text-left font-medium whitespace-nowrap ' +
+                        (i === 0 ? 'sticky left-0 z-[1] bg-muted' : '')
+                      }
+                    >
                       {h}
                     </th>
                   ))}
@@ -91,6 +108,7 @@ function BlockView({ block }: { block: Block }) {
                         key={c}
                         className={
                           'px-3 py-2 align-top ' +
+                          (c === 0 ? 'sticky left-0 z-[1] bg-card ' : '') +
                           (/^[\d,.]+$/.test(cell) ? 'text-right tabular-nums' : '')
                         }
                       >

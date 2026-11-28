@@ -8,6 +8,55 @@ const coding = (page: string): SourceRef[] => [{ id: 'codingText', page }]
 const santei = (page: string): SourceRef[] => [{ id: 'santeiTsuchi', page }]
 
 export const terms: Term[] = [
+  // 基本の言葉
+  {
+    term: '点数',
+    reading: 'てんすう',
+    category: '制度',
+    definition:
+      '診療報酬（病院が受け取る医療費）を表す単位。医科点数表では診療行為ごとに、診断群分類点数表では分類と入院期間ごとに、点数が決まっている。',
+    sources: santei('7〜8ページ'),
+  },
+  {
+    term: 'レセプト',
+    reading: 'れせぷと',
+    category: '制度',
+    definition:
+      '診療報酬明細書。病院が医療保険に医療費を請求するための明細。EF統合ファイルやDファイルは、レセプトの情報をもとに作る。',
+    sources: spec('8、189ページ'),
+  },
+  {
+    term: '加算',
+    reading: 'かさん',
+    category: '制度',
+    definition:
+      '基本となる入院料などに、条件を満たした場合に上乗せされる点数。入院基本料等加算やデータ提出加算など。',
+    sources: santei('8ページ'),
+  },
+  {
+    term: '届出',
+    reading: 'とどけで',
+    category: '病院',
+    definition:
+      '病院が施設基準などを満たしていることを、地方厚生（支）局に届け出ること。届け出た内容によって、算定できる入院料や機能評価係数Ⅰが変わる。',
+    sources: [{ id: 'sankaTsuchi', page: '1〜3ページ' }, { id: 'keisuKokuji', page: '別表第四' }],
+  },
+  {
+    term: '定義テーブル',
+    reading: 'ていぎてーぶる',
+    category: 'コード',
+    definition:
+      '診断群分類ごとに、どの傷病名（ICDコード）・手術・処置などが、14桁のどの値に当たるかを定めた表。通知の別添として公開されている。',
+    sources: [...coding('9〜10ページ'), { id: 'r8Revision' }],
+  },
+  {
+    term: '電子点数表',
+    reading: 'でんしてんすうひょう',
+    category: 'コード',
+    definition:
+      '診断群分類（DPC）電子点数表。診断群分類点数表などをExcelにまとめたもので、厚生労働省のサイトで更新版が公開される。',
+    sources: [{ id: 'tensuR8' }],
+  },
   // 制度
   {
     term: 'DPC/PDPS',
