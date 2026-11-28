@@ -49,7 +49,7 @@ export function LearnIndex() {
           <a href={href('/files')} className="block">
             <Card className="gap-2 border-primary/30 bg-primary/5 py-4 transition-colors hover:bg-primary/10">
               <CardHeader className="px-4">
-                <span className="text-xs font-medium text-primary">第{chapters.length + 1}章</span>
+                <span className="text-xs font-medium text-primary">付録</span>
                 <CardTitle className="flex items-center justify-between text-base">
                   <span className="inline-flex items-center gap-2">
                     <Database className="size-4 text-primary" aria-hidden />

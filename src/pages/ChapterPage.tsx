@@ -63,7 +63,7 @@ export function ChapterPage({ id }: { id: string }) {
         ) : (
           <Button asChild variant="outline" size="lg">
             <a href={href('/files')}>
-              次の章：データファイル図鑑
+              付録：データファイル図鑑
               <ChevronRight aria-hidden />
             </a>
           </Button>

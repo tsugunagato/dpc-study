@@ -9,7 +9,7 @@ export const quizChapters: { id: QuizChapterId; title: string; learnPath: string
   { id: 'shisetsu', title: '施設基準と重症度、医療・看護必要度', learnPath: '/learn/shisetsu' },
   { id: 'bed', title: '病床機能報告と外来機能報告', learnPath: '/learn/bed' },
   { id: 'ndb', title: 'NDBとの関係', learnPath: '/learn/ndb' },
-  { id: 'files', title: 'データファイル図鑑', learnPath: '/files' },
+  { id: 'files', title: '付録：データファイル図鑑', learnPath: '/files' },
 ]
 
 const spec = (page: string): SourceRef[] => [{ id: 'spec', page }]

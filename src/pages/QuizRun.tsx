@@ -64,7 +64,7 @@ export function QuizRun({ chapter }: { chapter: string }) {
           </Button>
           {meta.learnPath && (
             <Button asChild variant="outline" size="lg">
-              <a href={href(meta.learnPath)}>章を読み直す</a>
+              <a href={href(meta.learnPath)}>{meta.id === 'files' ? '図鑑を読み直す' : '章を読み直す'}</a>
             </Button>
           )}
           <Button asChild variant="ghost" size="lg">
