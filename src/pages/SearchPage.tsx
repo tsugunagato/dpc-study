@@ -49,7 +49,7 @@ export function SearchPage() {
 
   return (
     <>
-      <PageHeader title="調べる" lead="用語集と、DPCコード解読ツール（準備中）、出典リンク集です。" />
+      <PageHeader title="調べる" lead="用語集と、DPCコード解読ツール、出典リンク集です。" />
       <div className="mb-6 grid grid-cols-2 gap-2">
         <a href={href('/search/sources')} className="block">
           <Card className="h-full gap-1 py-3 transition-colors hover:bg-accent/40">
@@ -63,13 +63,18 @@ export function SearchPage() {
             </CardHeader>
           </Card>
         </a>
-        <Card className="h-full gap-1 border-dashed py-3 opacity-80">
-          <CardHeader className="px-3">
-            <Hash className="size-4 text-muted-foreground" aria-hidden />
-            <CardTitle className="text-sm">DPCコード解読</CardTitle>
-            <CardDescription className="text-xs">第2弾で公開予定</CardDescription>
-          </CardHeader>
-        </Card>
+        <a href={href('/search/decode')} className="block">
+          <Card className="h-full gap-1 py-3 transition-colors hover:bg-accent/40">
+            <CardHeader className="px-3">
+              <Hash className="size-4 text-primary" aria-hidden />
+              <CardTitle className="flex items-center justify-between text-sm">
+                DPCコード解読
+                <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+              </CardTitle>
+              <CardDescription className="text-xs">14桁を桁ごとに読む</CardDescription>
+            </CardHeader>
+          </Card>
+        </a>
       </div>
 
       <h2 className="mb-2 text-lg font-bold">用語集</h2>

@@ -74,9 +74,9 @@ export const sources: Source[] = [
   {
     id: 'tensuR8',
     title: '診断群分類（DPC）電子点数表',
-    edition: '令和８年度版（令和８年度診療報酬改定についてのページに掲載）',
+    edition: '令和８年度版（令和８年11月13日更新の正式版）',
     url: 'https://www.mhlw.go.jp/stf/newpage_67729.html',
-    usedFor: 'DPCコード解読ツール（第2弾で作成予定）',
+    usedFor: 'DPCコード解読ツール',
   },
   {
     id: 'dpcdb',

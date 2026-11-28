@@ -8,6 +8,7 @@ import { FileDetail } from '@/pages/FileDetail'
 import { SqlPage } from '@/pages/SqlPage'
 import { SearchPage } from '@/pages/SearchPage'
 import { SourcesPage } from '@/pages/SourcesPage'
+import { DecodePage } from '@/pages/DecodePage'
 import { DataPage } from '@/pages/DataPage'
 import { QuizIndex } from '@/pages/QuizIndex'
 import { QuizRun } from '@/pages/QuizRun'
@@ -23,6 +24,7 @@ function route(path: string) {
       if (sub === 'sql') return <SqlPage />
       return sub ? <FileDetail key={sub} id={sub} /> : <FilesIndex />
     case 'search':
+      if (sub === 'decode') return <DecodePage />
       return sub === 'sources' ? <SourcesPage /> : <SearchPage />
     case 'data':
       return <DataPage />
