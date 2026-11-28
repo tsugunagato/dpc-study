@@ -96,6 +96,32 @@ export const sources: Source[] = [
     url: 'https://www.mhlw.go.jp/chosakuken/index.html',
     usedFor: '公共データ利用規約（第1.0版）に基づく出典表記',
   },
+  {
+    id: 'rezeKiroku',
+    title: 'オンライン又は光ディスク等による請求に係る記録条件仕様（医科用）',
+    edition: '令和８年８月版（令和８年10月１日更新）　診療報酬情報提供サービス',
+    url: 'https://shinryohoshu.mhlw.go.jp/shinryohoshu/file/spec/R08bt1_1_kiroku.pdf',
+    usedFor: 'レセプトと集計単位（電子レセプトのレコード構成・コード桁数・診療識別）',
+  },
+  {
+    id: 'rezeKirokuDpc',
+    title: 'オンライン又は光ディスク等による請求に係る記録条件仕様（ＤＰＣ用）',
+    edition: '令和８年８月版　診療報酬情報提供サービス',
+    url: 'https://shinryohoshu.mhlw.go.jp/shinryohoshu/file/spec/R08bt1_2_kiroku_dpc.pdf',
+    usedFor: 'レセプトと集計単位（DPCレセプトのレコード）',
+  },
+  {
+    id: 'kisaiYoryo',
+    title: '診療報酬請求書等の記載要領等について（別紙１ 診療報酬請求書等の記載要領）',
+    url: 'https://www.mhlw.go.jp/content/12404000/001293320.pdf',
+    usedFor: 'レセプトと集計単位（明細書の単位、入院と入院外の区別）',
+  },
+  {
+    id: 'shinryohoshu',
+    title: '診療報酬情報提供サービス（レセ電システムに関する情報・基本マスター）',
+    url: 'https://shinryohoshu.mhlw.go.jp/shinryohoshu/receMenu/doReceInfo',
+    usedFor: '記録条件仕様と基本マスターの掲載ページ',
+  },
 ]
 
 const byId = new Map(sources.map((s) => [s.id, s]))

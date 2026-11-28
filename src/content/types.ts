@@ -16,6 +16,10 @@ export type SourceId =
   | 'dpcdb'
   | 'ndb'
   | 'pdl'
+  | 'rezeKiroku'
+  | 'rezeKirokuDpc'
+  | 'kisaiYoryo'
+  | 'shinryohoshu'
 
 export type Source = {
   id: SourceId
@@ -103,4 +107,4 @@ export type Question = {
   sources: SourceRef[]
 }
 
-export type QuizChapterId = 'overview' | 'hospitals' | 'flow' | 'ndb' | 'files'
+export type QuizChapterId = 'overview' | 'hospitals' | 'flow' | 'receipt' | 'ndb' | 'files'

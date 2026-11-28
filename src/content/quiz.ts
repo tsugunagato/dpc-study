@@ -4,6 +4,7 @@ export const quizChapters: { id: QuizChapterId; title: string; learnPath: string
   { id: 'overview', title: 'DPC/PDPSの全体像', learnPath: '/learn/overview' },
   { id: 'hospitals', title: '病院の種類', learnPath: '/learn/hospitals' },
   { id: 'flow', title: 'データ提出の流れ', learnPath: '/learn/flow' },
+  { id: 'receipt', title: 'レセプトと集計単位', learnPath: '/learn/receipt' },
   { id: 'ndb', title: 'NDBとの関係', learnPath: '/learn/ndb' },
   { id: 'files', title: 'データファイル図鑑', learnPath: '/files' },
 ]
@@ -193,6 +194,62 @@ export const questions: Question[] = [
     explanation:
       '再入院率などの集計のため、複数の匿名IDを振らないよう求められています。病院をまたいだ連結にはKファイルの一次共通IDが使われます。',
     sources: spec('5、160ページ'),
+  },
+  // レセプトと集計単位
+  {
+    id: 'receipt-1',
+    chapter: 'receipt',
+    question: '電子レセプトのファイルで、1件のレセプトの区切り（見出し）になるレコードはどれ？',
+    choices: ['RE（レセプト共通）', 'IR（医療機関情報）', 'GO（診療報酬請求書）', 'SI（診療行為）'],
+    answer: 0,
+    explanation: 'レセプトはREから始まり、次のREが来るまでが1件です。IRはファイルの先頭、GOはファイルの最後に1つずつ置きます。',
+    sources: [{ id: 'rezeKiroku', page: '1〜8ページ' }],
+  },
+  {
+    id: 'receipt-2',
+    chapter: 'receipt',
+    question: '同じ月に、同じ患者の入院と外来（入院外）の診療があった。レセプトはどうなる？',
+    choices: ['入院と入院外で別々のレセプトになる', '1枚にまとめる', '入院分だけを請求する', '翌月にまとめて請求する'],
+    answer: 0,
+    explanation: '入院と入院外は別々の明細書です。電子レセプトでは、REのレセプト種別（例：1111 入院、1112 入院外）で見分けます。',
+    sources: [{ id: 'kisaiYoryo', page: '医・歯・調-7' }, { id: 'rezeKiroku', page: '30ページ' }],
+  },
+  {
+    id: 'receipt-3',
+    chapter: 'receipt',
+    question: 'レセプトの診療行為コード・医薬品コード・特定器材コードの桁数は？',
+    choices: ['9桁', '7桁', '14桁', '10桁'],
+    answer: 0,
+    explanation: 'いずれも9桁です。傷病名コードは7桁で、未コード化傷病名は 0000999 です。',
+    sources: [{ id: 'rezeKiroku', page: '15〜20ページ' }],
+  },
+  {
+    id: 'receipt-4',
+    chapter: 'receipt',
+    question: 'レセプトの「診療識別」とDPCデータの「データ区分」の関係として正しいものは？',
+    choices: [
+      '同じ診療識別コード（50 手術 など）を使っている',
+      'まったく別のコード体系',
+      'データ区分は14桁のDPCコードの一部',
+      '診療識別は傷病名の分類',
+    ],
+    answer: 0,
+    explanation: 'どちらも11 初診、50 手術、90 入院基本料 などの診療識別コードです。レセプトとDPCデータを突き合わせるときの共通言語になります。',
+    sources: [{ id: 'rezeKiroku', page: '38ページ' }, { id: 'spec', page: '191ページ' }],
+  },
+  {
+    id: 'receipt-5',
+    chapter: 'receipt',
+    question: '5月28日に入院し6月15日に退院した患者。レセプトと様式1は何件になる？',
+    choices: [
+      'レセプトは5月分と6月分の2件、様式1は退院した6月分に1件',
+      'レセプトも様式1も1件',
+      'レセプトは1件、様式1は2件',
+      'レセプトは6月分の1件だけ',
+    ],
+    answer: 0,
+    explanation: 'レセプトは診療月ごと、様式1は退院（転棟）ごとの単位です。同じ入院でも、数え方によって件数や「何月の患者か」が変わります。',
+    sources: [{ id: 'rezeKiroku', page: '6〜8ページ' }, { id: 'spec', page: '6〜7ページ' }],
   },
   // NDBとの関係
   {
