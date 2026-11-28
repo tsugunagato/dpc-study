@@ -61,6 +61,12 @@ export const hospitalsChapter: Chapter = {
       heading: '施設数（令和6年度＝2024年度）',
       blocks: [
         {
+          type: 'figure',
+          id: 'hospitalTypes',
+          caption:
+            '令和6年度退院患者調査の施設数。枠の入れ子は「含まれる」関係を表します。令和8年度からは、DPC標準病院群が「１」と「２」に分かれています。',
+        },
+        {
           type: 'table',
           caption: '施設類型別の施設数',
           head: ['施設類型', '施設数'],

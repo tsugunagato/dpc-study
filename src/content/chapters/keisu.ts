@@ -13,6 +13,12 @@ export const keisuChapter: Chapter = {
           text: '医療機関別係数 ＝ 基礎係数 ＋ 機能評価係数Ⅰ ＋ 機能評価係数Ⅱ ＋ 救急補正係数 ＋ 激変緩和係数',
         },
         {
+          type: 'figure',
+          id: 'keisuStack',
+          caption:
+            '5つの係数の合計が医療機関別係数です。箱の大きさは値の大きさを表しません。色は、係数が何で決まるかを表します。',
+        },
+        {
           type: 'table',
           head: ['係数', '何で決まるか', '公表のされ方'],
           rows: [

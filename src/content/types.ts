@@ -58,6 +58,21 @@ export type Block =
   | { type: 'code'; text: string; caption?: string }
   /** アプリ内の別ページへのリンク（to はハッシュのパス。例：/files/d） */
   | { type: 'link'; label: string; to: string }
+  /** 図解。中身は components/figures にある。caption は図の下に出す説明 */
+  | { type: 'figure'; id: FigureId; caption: string }
+
+export type FigureId =
+  | 'dpcCode'
+  | 'hokatsu'
+  | 'stair'
+  | 'hospitalTypes'
+  | 'keisuStack'
+  | 'submitFlow'
+  | 'receiptFile'
+  | 'monthTimeline'
+  | 'hitsuyodo'
+  | 'bedFunctions'
+  | 'ndbVenn'
 
 export type Section = {
   heading: string

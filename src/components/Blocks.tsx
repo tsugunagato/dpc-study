@@ -3,6 +3,7 @@ import { RichText } from './RichText'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { ChevronRight, Info } from 'lucide-react'
 import { href } from '@/lib/router'
+import { figures } from './figures'
 
 export function Blocks({ blocks }: { blocks: Block[] }) {
   return (
@@ -79,6 +80,17 @@ function BlockView({ block }: { block: Block }) {
           </AlertDescription>
         </Alert>
       )
+    case 'figure': {
+      const Figure = figures[block.id]
+      return (
+        <figure className="space-y-1.5">
+          <div className="overflow-x-auto rounded-lg border bg-card p-2 sm:p-3">
+            <Figure />
+          </div>
+          <figcaption className="text-xs leading-5 text-muted-foreground">{block.caption}</figcaption>
+        </figure>
+      )
+    }
     case 'table':
       return (
         <figure className="space-y-1">

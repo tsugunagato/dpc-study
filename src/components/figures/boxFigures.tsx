@@ -1,0 +1,340 @@
+import { ArrowDown, ArrowRight } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Box, Legend, ink, stroke, fill, type Tone } from './parts'
+
+function Title({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return (
+    <p className="text-[13px] leading-5 font-bold" style={{ color: ink(tone) }}>
+      {children}
+    </p>
+  )
+}
+
+function Down({ label }: { label?: string }) {
+  return (
+    <div className="flex items-center justify-center gap-1 py-0.5 text-[12px] text-muted-foreground">
+      <ArrowDown className="size-4" aria-hidden />
+      {label}
+    </div>
+  )
+}
+
+function Chip({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return (
+    <span
+      className="inline-block rounded border bg-card px-1.5 text-[11.5px] leading-5 whitespace-nowrap"
+      style={{ borderColor: stroke(tone) }}
+    >
+      {children}
+    </span>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 包括と出来高                                                          */
+/* ------------------------------------------------------------------ */
+export function HokatsuFigure() {
+  return (
+    <div className="text-[12.5px] leading-5">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-1.5">
+        <Box tone={1}>
+          <Title tone={1}>包括部分</Title>
+          <p>診断群分類点数表の点数 × 医療機関別係数 × 入院日数</p>
+          <p className="mt-1 text-muted-foreground">入院基本料、検査、画像診断、投薬、注射、処置 など</p>
+        </Box>
+        <span className="self-center text-base font-bold text-muted-foreground">＋</span>
+        <Box tone={2}>
+          <Title tone={2}>出来高部分</Title>
+          <p>医科点数表で、行為ごとに点数を積み上げる</p>
+          <p className="mt-1 text-muted-foreground">手術（Kコード）など、包括の一覧にないもの</p>
+        </Box>
+      </div>
+      <Down />
+      <Box tone="g" className="text-center">
+        <p className="font-bold">実際の請求 → Dファイル</p>
+      </Box>
+      <p className="mt-2 text-[12px] text-muted-foreground">
+        入院EF統合ファイルには、包括された行為も含めて、すべての行為が出来高で計算した点数つきで入ります。
+      </p>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 病院の種類（令和6年度の施設数）                                        */
+/* ------------------------------------------------------------------ */
+export function HospitalTypesFigure() {
+  return (
+    <div className="rounded-lg border-[1.5px] border-dashed p-2.5 text-[12.5px] leading-5" style={{ borderColor: stroke('g') }}>
+      <p className="mb-2 font-bold">
+        DPCデータを提出する病院 <span className="tabular-nums">6,372</span>
+      </p>
+      <div className="space-y-2">
+        <Box tone={1}>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+            <Title tone={1}>
+              DPC対象病院 <span className="tabular-nums">1,767</span>
+            </Title>
+            <span className="text-muted-foreground">DPC/PDPSで算定</span>
+          </div>
+          <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+            {[
+              ['大学病院', '本院群', '82'],
+              ['DPC', '特定病院群', '179'],
+              ['DPC', '標準病院群', '1,506'],
+            ].map(([n1, n2, c]) => (
+              <div key={n2} className="rounded border bg-card px-1 py-1 text-center" style={{ borderColor: stroke(1) }}>
+                <p className="text-[11px] leading-4">
+                  {n1}
+                  <br />
+                  {n2}
+                </p>
+                <p className="font-bold tabular-nums">{c}</p>
+              </div>
+            ))}
+          </div>
+        </Box>
+        <Box tone={2}>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+            <Title tone={2}>
+              DPC準備病院 <span className="tabular-nums">228</span>
+            </Title>
+            <span className="text-muted-foreground">出来高で算定。参加を目指す</span>
+          </div>
+        </Box>
+        <Box tone={3}>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+            <Title tone={3}>
+              出来高算定病院 <span className="tabular-nums">4,377</span>
+            </Title>
+            <span className="text-muted-foreground">出来高で算定。データ提出加算を算定</span>
+          </div>
+        </Box>
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 医療機関別係数の5つの係数                                              */
+/* ------------------------------------------------------------------ */
+export function KeisuStackFigure() {
+  const rows: [Tone, string, string][] = [
+    [1, '基礎係数', '病院群ごとに1つの値'],
+    [2, '機能評価係数Ⅰ', '届け出た入院基本料・加算など'],
+    [3, '機能評価係数Ⅱ', '病院ごとの実績'],
+    [3, '救急補正係数', '救急医療入院の実績'],
+    ['g', '激変緩和係数', '改定による変動の調整（改定のない年度は0）'],
+  ]
+  return (
+    <div className="text-[12.5px] leading-5">
+      <p className="mb-1.5 font-bold">医療機関別係数 ＝</p>
+      <div className="space-y-1">
+        {rows.map(([t, name, desc], i) => (
+          <div key={name}>
+            {i > 0 && <p className="text-center leading-4 font-bold text-muted-foreground">＋</p>}
+            <Box tone={t}>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <Title tone={t}>{name}</Title>
+                <span className="text-muted-foreground">{desc}</span>
+              </div>
+              {name === '機能評価係数Ⅱ' && (
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {['効率性係数', '複雑性係数', 'カバー率係数', '地域医療係数'].map((c) => (
+                    <Chip key={c} tone={3}>
+                      {c}
+                    </Chip>
+                  ))}
+                </div>
+              )}
+            </Box>
+          </div>
+        ))}
+      </div>
+      <Legend
+        items={[
+          [1, '病院群で決まる'],
+          [2, '届出で決まる'],
+          [3, '実績で決まる'],
+          ['g', '改定時の調整'],
+        ]}
+      />
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* データ作成から提出までの流れ                                          */
+/* ------------------------------------------------------------------ */
+export function SubmitFlowFigure() {
+  const steps: [Tone, string, ReactNode][] = [
+    [
+      1,
+      '元ファイルを作る',
+      <div className="mt-1 flex flex-wrap gap-1">
+        {['様式1', '様式4', 'Hファイル', '入院・外来のE・Fファイル', 'Dファイル', 'Kファイル生成用データ'].map((f) => (
+          <Chip key={f} tone={1}>
+            {f}
+          </Chip>
+        ))}
+      </div>,
+    ],
+    [2, 'EファイルとFファイルを統合する', <p className="text-muted-foreground">→ 入院EF統合ファイル・外来EF統合ファイル</p>],
+    [2, '様式3（施設情報）を入力する', null],
+    [2, '形式チェックにかける', <p className="text-muted-foreground">エラー（ワーニングエラーを除く）があれば、元ファイルを直して①からやり直す</p>],
+    [2, '提出用データを出力する', <p className="text-muted-foreground">Kファイル生成用データをKファイルに変換・同梱し、暗号化する</p>],
+    [3, '提出する', <p className="text-muted-foreground">媒体（CD-Rなど）で配送するか、オンラインでアップロードする</p>],
+  ]
+  const nums = '①②③④⑤⑥'
+  return (
+    <div className="text-[12.5px] leading-5">
+      {steps.map(([t, title, body], i) => (
+        <div key={title}>
+          {i > 0 && <Down />}
+          <Box tone={t}>
+            <Title tone={t}>
+              {nums[i]} {title}
+            </Title>
+            {body}
+          </Box>
+        </div>
+      ))}
+      <Legend
+        items={[
+          [1, '病院のシステム'],
+          [2, 'DPCデータ提出支援ツール'],
+          [3, '提出'],
+        ]}
+      />
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 電子レセプトのファイル構造                                            */
+/* ------------------------------------------------------------------ */
+export function ReceiptFileFigure() {
+  const recs = [
+    ['HO', '保険者'],
+    ['KO', '公費'],
+    ['SY', '傷病名'],
+    ['SI', '診療行為'],
+    ['IY', '医薬品'],
+    ['TO', '特定器材'],
+    ['CO', 'コメント'],
+  ]
+  return (
+    <div className="space-y-2 text-[12.5px] leading-5">
+      <Box tone={1}>
+        <Title tone={1}>IR　医療機関情報</Title>
+        <p className="text-muted-foreground">ファイルの先頭に1つ</p>
+      </Box>
+      <div className="relative pr-2 pb-2">
+        <div className="absolute inset-0 translate-x-2 translate-y-2 rounded-md border-[1.5px]" style={{ background: fill(2), borderColor: stroke(2) }} aria-hidden />
+        <div className="absolute inset-0 translate-x-1 translate-y-1 rounded-md border-[1.5px]" style={{ background: fill(2), borderColor: stroke(2) }} aria-hidden />
+        <Box tone={2} className="relative">
+          <Title tone={2}>RE　レセプト共通（レセプト1件の見出し）</Title>
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {recs.map(([id, name]) => (
+              <Chip key={id} tone={3}>
+                <b className="font-mono">{id}</b> {name}
+              </Chip>
+            ))}
+          </div>
+          <p className="mt-1.5 text-muted-foreground">1件 ＝ 1患者 × 1か月 × 入院／入院外</p>
+        </Box>
+      </div>
+      <p className="text-center text-[12px] text-muted-foreground">レセプトの件数だけ、RE以下をくり返す</p>
+      <Box tone={1}>
+        <Title tone={1}>GO　診療報酬請求書</Title>
+        <p className="text-muted-foreground">ファイルの最後に1つ（総件数・総合計点数）</p>
+      </Box>
+      <Legend
+        items={[
+          [1, 'ファイルに1つ'],
+          [2, 'レセプトの見出し'],
+          [3, 'レセプトの中身'],
+        ]}
+      />
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 必要度Ⅰと必要度Ⅱ                                                    */
+/* ------------------------------------------------------------------ */
+export function HitsuyodoFigure() {
+  const cell = (t: Tone, text: string) => (
+    <div className="rounded border-[1.5px] px-2 py-1.5" style={{ background: fill(t), borderColor: stroke(t) }}>
+      {text}
+    </div>
+  )
+  return (
+    <div className="text-[12.5px] leading-5">
+      <div className="grid grid-cols-[4.2rem_1fr_1fr] gap-1.5">
+        <span />
+        <p className="text-center font-bold">必要度Ⅰ</p>
+        <p className="text-center font-bold">必要度Ⅱ</p>
+        <p className="self-center font-bold">Ａ・Ｃ項目</p>
+        <div className="grid gap-1">
+          {cell(1, '一部は看護職員が評価')}
+          {cell(2, '一部はコードで判定')}
+        </div>
+        <div className="grid">{cell(2, 'すべてコードで判定')}</div>
+        <p className="self-center font-bold">Ｂ項目</p>
+        {cell(1, '院内研修を受けた者が評価')}
+        {cell(1, '院内研修を受けた者が評価')}
+      </div>
+      <Legend
+        items={[
+          [1, '人が評価票で評価する'],
+          [2, 'その日にレセプト電算処理システム用コードが入力されているかで判定する'],
+        ]}
+      />
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 4つの病床機能（令和8年度）                                            */
+/* ------------------------------------------------------------------ */
+export function BedFunctionsFigure() {
+  const rows: [string, string, number, boolean?][] = [
+    ['高度急性期機能', '救命救急入院料、特定集中治療室管理料', 1],
+    ['急性期機能', '急性期一般入院料1〜6', 0.7],
+    ['包括期機能', '地域包括医療病棟入院料、回復期リハビリテーション病棟入院料、地域包括ケア病棟入院料', 0.45, true],
+    ['慢性期機能', '療養病棟入院料1・2', 0.22],
+  ]
+  return (
+    <div className="text-[12.5px] leading-5">
+      <div className="flex gap-2">
+        <div className="flex w-5 flex-col items-center justify-between py-1 text-[11px] text-muted-foreground">
+          <span className="[writing-mode:vertical-rl]">急性期</span>
+          <ArrowDown className="size-3.5" aria-hidden />
+          <span className="[writing-mode:vertical-rl]">長期療養</span>
+        </div>
+        <div className="flex-1 space-y-1.5">
+          {rows.map(([name, ex, op, isNew]) => (
+            <div key={name} className="flex overflow-hidden rounded-md border" style={{ borderColor: stroke('g') }}>
+              <span className="w-2 shrink-0" style={{ background: stroke(1), opacity: op }} aria-hidden />
+              <div className="min-w-0 flex-1 px-2.5 py-1.5" style={{ background: fill('g') }}>
+                <p className="flex flex-wrap items-center gap-x-2 font-bold">
+                  {name}
+                  {isNew && (
+                    <span className="rounded border px-1 text-[10.5px] leading-4 font-medium" style={{ borderColor: stroke(3), color: ink(3) }}>
+                      令和8年度から（旧：回復期機能）
+                    </span>
+                  )}
+                </p>
+                <p className="text-muted-foreground">例：{ex}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="mt-2 flex items-center gap-1 text-[12px] text-muted-foreground">
+        病棟ごとに1つ選ぶ <ArrowRight className="size-3.5" aria-hidden /> 報告時点と2040年時点の機能を報告
+      </p>
+    </div>
+  )
+}

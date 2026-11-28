@@ -26,6 +26,19 @@
   --ring: oklch(0.6 0.08 186);
   /* グラフの棒（単一系列）。dataviz の検査でライト・ダークとも合格した値 */
   --chart-bar: #0d9488;
+  /* 図解の3色（層・区分の識別用）。dataviz の検査でライト・ダークとも合格した値 */
+  --fig-l1: #0d9488;
+  --fig-l2: #2563eb;
+  --fig-l3: #c2410c;
+  --fig-l1s: #d7f2ee;
+  --fig-l2s: #dfe8fb;
+  --fig-l3s: #fbe5d9;
+  --fig-g1: #eef1f1;
+  --fig-g2: #c9d1d2;
+  /* 図の中の色付き文字（小さい文字でも読める濃さ） */
+  --fig-t1: #0f766e;
+  --fig-t2: #1d4ed8;
+  --fig-t3: #b23a0a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -49,6 +62,17 @@
     --border: oklch(1 0 0 / 12%);
     --input: oklch(1 0 0 / 16%);
     --ring: oklch(0.6 0.08 186);
+    --fig-l1: #0f9f91;
+    --fig-l2: #3b7ddd;
+    --fig-l3: #e0662a;
+    --fig-l1s: #173d3a;
+    --fig-l2s: #1c2d4a;
+    --fig-l3s: #44291c;
+    --fig-g1: #222d2f;
+    --fig-g2: #3b4a4c;
+    --fig-t1: #5fd0c2;
+    --fig-t2: #8fb4f0;
+    --fig-t3: #f59a6a;
   }
 }
 
