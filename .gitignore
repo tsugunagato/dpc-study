@@ -16,3 +16,7 @@ __pycache__/
 
 # ローカルのエディタ・エージェント設定
 .claude/
+
+# 読み手レビュー（first-reader）の作業ファイル
+review/
+.first-reader/
