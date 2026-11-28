@@ -299,11 +299,11 @@ export function HitsuyodoFigure() {
 /* 4つの病床機能（令和8年度）                                            */
 /* ------------------------------------------------------------------ */
 export function BedFunctionsFigure() {
-  const rows: [string, string, number, boolean?][] = [
-    ['高度急性期機能', '救命救急入院料、特定集中治療室管理料', 1],
-    ['急性期機能', '急性期一般入院料1〜6', 0.7],
-    ['包括期機能', '地域包括医療病棟入院料、回復期リハビリテーション病棟入院料、地域包括ケア病棟入院料', 0.45, true],
-    ['慢性期機能', '療養病棟入院料1・2', 0.22],
+  const rows: [string, string, string, number, boolean?][] = [
+    ['高度急性期機能', '急性期の患者に、状態の早期安定化に向けて、診療密度が特に高い医療を提供する', '救命救急入院料、特定集中治療室管理料', 1],
+    ['急性期機能', '急性期の患者に、状態の早期安定化に向けて医療を提供する', '急性期一般入院料1〜6', 0.7],
+    ['包括期機能', '高齢者等の急性期患者への治療と早期からのリハビリテーション等、急性期を経過した患者の在宅復帰に向けた医療・リハビリを提供する', '地域包括医療病棟入院料、回復期リハビリテーション病棟入院料、地域包括ケア病棟入院料', 0.45, true],
+    ['慢性期機能', '長期にわたり療養が必要な患者を入院させる', '療養病棟入院料1・2', 0.22],
   ]
   return (
     <div className="text-[12.5px] leading-5">
@@ -314,7 +314,7 @@ export function BedFunctionsFigure() {
           <span className="[writing-mode:vertical-rl]">長期療養</span>
         </div>
         <div className="flex-1 space-y-1.5">
-          {rows.map(([name, ex, op, isNew]) => (
+          {rows.map(([name, desc, ex, op, isNew]) => (
             <div key={name} className="flex overflow-hidden rounded-md border" style={{ borderColor: stroke('g') }}>
               <span className="w-2 shrink-0" style={{ background: stroke(1), opacity: op }} aria-hidden />
               <div className="min-w-0 flex-1 px-2.5 py-1.5" style={{ background: fill('g') }}>
@@ -326,7 +326,8 @@ export function BedFunctionsFigure() {
                     </span>
                   )}
                 </p>
-                <p className="text-muted-foreground">例：{ex}</p>
+                <p>{desc}</p>
+                <p className="mt-0.5 text-[12px] text-muted-foreground">入院料の例：{ex}</p>
               </div>
             </div>
           ))}
