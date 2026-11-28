@@ -1,5 +1,5 @@
 {
-  "$comment": "厚生労働省の公開Excelから JSON を作る設定。rows/columns は Excel の行番号（1始まり）と列記号。",
+  "$comment": "厚生労働省の公開Excelから JSON を作る設定。行は Excel の行番号（1始まり）、列は列記号。data_rows の終わりが null なら最終行まで。",
   "datasets": [
     {
       "id": "r6-mdc-composition",
@@ -14,6 +14,46 @@
       "melt": ["施設類型", "年度"],
       "value_name": "構成比",
       "round": 6
+    },
+    {
+      "id": "r6-los-by-dpc",
+      "title": "令和６年度DPCの評価・検証等に係る調査「退院患者調査」の結果報告 参考資料１（１２）診断群分類別在院日数",
+      "page": "https://www.mhlw.go.jp/stf/shingi2/newpage_00203.html",
+      "url": "https://www.mhlw.go.jp/content/12404000/001718072.xlsx",
+      "sheet": 0,
+      "format": "table",
+      "header_rows": [1, 2, 3],
+      "data_rows": [4, null],
+      "row_filter": { "column": "A", "pattern": "^[0-9]{2}" },
+      "columns": ["A", "B", "R", "S", "U", "V", "X", "Y", "AA", "AB", "AD", "AE"],
+      "round": 2
+    },
+    {
+      "id": "r6-facilities",
+      "title": "令和６年度DPCの評価・検証等に係る調査「退院患者調査」の結果報告 施設概要表",
+      "page": "https://www.mhlw.go.jp/stf/shingi2/newpage_00203.html",
+      "url": "https://www.mhlw.go.jp/content/12404000/001717940.xlsx",
+      "sheet": 0,
+      "format": "table",
+      "header_rows": [1],
+      "data_rows": [2, null],
+      "row_filter": { "column": "A", "pattern": "^[0-9]" },
+      "columns": ["A", "D:H", "P:Q"],
+      "rename": { "令和6年度（令和6年6月～令和7年5月）提出月数": "提出月数" },
+      "round": 3
+    },
+    {
+      "id": "r6-region-mdc",
+      "title": "令和６年度DPCの評価・検証等に係る調査「退院患者調査」の結果報告 参考資料１（１７）医療圏別MDC患者数（二次医療圏）",
+      "page": "https://www.mhlw.go.jp/stf/shingi2/newpage_00203.html",
+      "url": "https://www.mhlw.go.jp/content/12404000/001718077.xlsx",
+      "sheet": "二次医療圏_MDC別",
+      "format": "table",
+      "header_rows": [2],
+      "data_rows": [3, null],
+      "row_filter": { "column": "A", "pattern": "." },
+      "columns": ["A:T"],
+      "names": { "A": "都道府県", "B": "二次医療圏" }
     }
   ]
 }

@@ -33,7 +33,15 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,json,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+        // 公開集計の JSON は大きいので事前キャッシュせず、開いたときにキャッシュする
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith(`${base}data/`),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'dpc-data', expiration: { maxEntries: 20 } },
+          },
+        ],
       },
     }),
   ],

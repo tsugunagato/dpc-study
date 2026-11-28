@@ -1,0 +1,78 @@
+import { useDeferredValue, useMemo, useState } from 'react'
+import { Search } from 'lucide-react'
+import { useDataset, fmtDays, fmtInt, type TableDataset } from '@/lib/dataset'
+import { facilityTypes, mdcNames } from '@/content/mdc'
+import { Input } from '@/components/ui/input'
+import { BarList } from '@/components/data/BarList'
+import { DatasetSource, LoadError, Loading } from '@/components/data/DataState'
+
+const LIMIT = 30
+
+function normalize(s: string) {
+  return s.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
+}
+
+export function LosView() {
+  const { data, error } = useDataset<TableDataset>('r6-los-by-dpc')
+  const [q, setQ] = useState('')
+  const dq = useDeferredValue(q)
+  const results = useMemo(() => {
+    if (!data) return []
+    const nq = normalize(dq)
+    const hit = data.rows.filter(
+      (r) => !nq || normalize(String(r[0])).startsWith(nq) || normalize(String(r[1] ?? '')).includes(nq),
+    )
+    return hit
+  }, [data, dq])
+  if (error) return <LoadError message={error} />
+  if (!data) return <Loading />
+  const idx = (t: string, m: '件数' | '平均値') => data.columns.indexOf(`令和6年度 / ${t} / ${m}`)
+  return (
+    <section>
+      <p className="mb-3 text-[14px] leading-6 text-muted-foreground">
+        診断群分類ごとの件数と在院日数の平均値（令和6年度）です。14桁のコードの先頭か、分類の名称で検索できます。同じ分類でも、病院の種類によって在院日数が違うことがわかります。
+      </p>
+      <div className="relative mb-2">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <Input
+          type="text"
+          inputMode="search"
+          enterKeyHint="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="例：040080、肺炎、心不全"
+          aria-label="診断群分類を検索"
+          className="h-11 pl-9 text-base"
+        />
+      </div>
+      <p className="mb-3 text-xs text-muted-foreground" aria-live="polite">
+        {results.length.toLocaleString('ja-JP')}件{results.length > LIMIT && `（先頭の${LIMIT}件を表示）`}
+      </p>
+      <ul className="space-y-3">
+        {results.slice(0, LIMIT).map((r) => {
+          const code = String(r[0])
+          const items = facilityTypes.map((t) => ({
+            key: t,
+            label: `${t}（${fmtInt(r[idx(t, '件数')])}件）`,
+            value: (r[idx(t, '平均値')] as number | null) ?? null,
+            display: fmtDays(r[idx(t, '平均値')]),
+          }))
+          return (
+            <li key={code} className="rounded-xl border bg-card p-3">
+              <p className="font-mono text-[13px] text-muted-foreground">
+                {code}
+                <span className="ml-2 font-sans">MDC{code.slice(0, 2)} {mdcNames[code.slice(0, 2)]}</span>
+              </p>
+              <p className="mb-3 text-[14px] leading-6 font-semibold">{r[1]}</p>
+              <BarList items={items} caption={`${code}の在院日数の平均値`} />
+            </li>
+          )
+        })}
+      </ul>
+      <p className="mt-3 text-[12px] leading-5 text-muted-foreground">
+        「—」は、元の表で値が空欄（該当なし、または件数が少なく非表示）のものです。
+      </p>
+      <DatasetSource meta={data} />
+    </section>
+  )
+}
