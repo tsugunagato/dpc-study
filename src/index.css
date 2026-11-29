@@ -5,56 +5,58 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.99 0.003 180);
-  --foreground: oklch(0.2 0.02 200);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 200);
+  --background: #faf9f6;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #1c1917;
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 200);
+  --popover-foreground: #1c1917;
   --primary: oklch(0.51 0.09 186);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.96 0.015 186);
   --secondary-foreground: oklch(0.3 0.05 190);
-  --muted: oklch(0.965 0.006 190);
-  --muted-foreground: oklch(0.5 0.02 200);
+  --muted: #f2f0ea;
+  --muted-foreground: #57534e;
   --accent: oklch(0.95 0.03 186);
   --accent-foreground: oklch(0.3 0.05 190);
   --destructive: oklch(0.577 0.245 27.325);
   --success: oklch(0.6 0.13 150);
-  --border: oklch(0.91 0.01 190);
-  --input: oklch(0.91 0.01 190);
+  --border: #e7e5e4;
+  --input: #e7e5e4;
   --ring: oklch(0.6 0.08 186);
   /* グラフの棒（単一系列）。dataviz の検査でライト・ダークとも合格した値 */
   --chart-bar: #0d9488;
-  /* 図解の3色（層・区分の識別用）。dataviz の検査でライト・ダークとも合格した値 */
+  /* 図解の3色（青緑・青・黄土）。層・区分の識別用。dataviz の検査でライト・ダークとも合格した値 */
   --fig-l1: #0d9488;
   --fig-l2: #2563eb;
-  --fig-l3: #c2410c;
-  --fig-l1s: #d7f2ee;
-  --fig-l2s: #dfe8fb;
-  --fig-l3s: #fbe5d9;
-  --fig-g1: #eef1f1;
-  --fig-g2: #c9d1d2;
+  --fig-l3: #a16207;
+  --fig-l1s: #f0fdfa;
+  --fig-l2s: #eef3fb;
+  --fig-l3s: #fefce8;
+  --fig-g1: #faf9f6;
+  --fig-g2: #d6d3d1;
+  /* 図の矢印・接続線（文字より1段薄い） */
+  --fig-line: #78716c;
   /* 図の中の色付き文字（小さい文字でも読める濃さ） */
   --fig-t1: #0f766e;
   --fig-t2: #1d4ed8;
-  --fig-t3: #b23a0a;
+  --fig-t3: #854d0e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.17 0.012 200);
-    --foreground: oklch(0.96 0.005 190);
-    --card: oklch(0.21 0.014 200);
-    --card-foreground: oklch(0.96 0.005 190);
-    --popover: oklch(0.21 0.014 200);
-    --popover-foreground: oklch(0.96 0.005 190);
+    --background: #1a1917;
+    --foreground: #eeece8;
+    --card: #23221f;
+    --card-foreground: #eeece8;
+    --popover: #23221f;
+    --popover-foreground: #eeece8;
     --primary: oklch(0.72 0.11 182);
     --primary-foreground: oklch(0.18 0.03 190);
     --secondary: oklch(0.27 0.02 195);
     --secondary-foreground: oklch(0.94 0.01 190);
-    --muted: oklch(0.25 0.015 200);
-    --muted-foreground: oklch(0.72 0.015 195);
+    --muted: #2b2a26;
+    --muted-foreground: #b4afa6;
     --accent: oklch(0.3 0.03 190);
     --accent-foreground: oklch(0.96 0.005 190);
     --destructive: oklch(0.704 0.191 22.216);
@@ -64,15 +66,16 @@
     --ring: oklch(0.6 0.08 186);
     --fig-l1: #0f9f91;
     --fig-l2: #3b7ddd;
-    --fig-l3: #e0662a;
-    --fig-l1s: #173d3a;
-    --fig-l2s: #1c2d4a;
-    --fig-l3s: #44291c;
-    --fig-g1: #222d2f;
-    --fig-g2: #3b4a4c;
+    --fig-l3: #b8860b;
+    --fig-l1s: #10302c;
+    --fig-l2s: #1c2a40;
+    --fig-l3s: #3a3012;
+    --fig-g1: #1a1917;
+    --fig-g2: #57534e;
+    --fig-line: #a8a29e;
     --fig-t1: #5fd0c2;
     --fig-t2: #8fb4f0;
-    --fig-t3: #f59a6a;
+    --fig-t3: #f2cc60;
   }
 }
 

@@ -13,7 +13,7 @@ function Title({ tone, children }: { tone: Tone; children: ReactNode }) {
 function Down({ label }: { label?: string }) {
   return (
     <div className="flex items-center justify-center gap-1 py-0.5 text-[12px] text-muted-foreground">
-      <ArrowDown className="size-4" aria-hidden />
+      <ArrowDown className="size-4" style={{ color: 'var(--fig-line)' }} strokeWidth={1.5} aria-hidden />
       {label}
     </div>
   )
@@ -169,20 +169,20 @@ export function KeisuStackFigure() {
 export function SubmitFlowFigure() {
   const steps: [Tone, string, ReactNode][] = [
     [
-      1,
+      'g',
       '元ファイルを作る',
       <div className="mt-1 flex flex-wrap gap-1">
         {['様式1', '様式4', 'Hファイル', '入院・外来のE・Fファイル', 'Dファイル', 'Kファイル生成用データ'].map((f) => (
-          <Chip key={f} tone={1}>
+          <Chip key={f} tone="g">
             {f}
           </Chip>
         ))}
       </div>,
     ],
-    [2, 'EファイルとFファイルを統合する', <p className="text-muted-foreground">→ 入院EF統合ファイル・外来EF統合ファイル</p>],
-    [2, '様式3（施設情報）を入力する', null],
-    [2, '形式チェックにかける', <p className="text-muted-foreground">エラー（ワーニングエラーを除く）があれば、元ファイルを直して①からやり直す</p>],
-    [2, '提出用データを出力する', <p className="text-muted-foreground">Kファイル生成用データをKファイルに変換・同梱し、暗号化する</p>],
+    [1, 'EファイルとFファイルを統合する', <p className="text-muted-foreground">→ 入院EF統合ファイル・外来EF統合ファイル</p>],
+    [1, '様式3（施設情報）を入力する', null],
+    [1, '形式チェックにかける', <p className="text-muted-foreground">エラー（ワーニングエラーを除く）があれば、元ファイルを直して①からやり直す</p>],
+    [1, '提出用データを出力する', <p className="text-muted-foreground">Kファイル生成用データをKファイルに変換・同梱し、暗号化する</p>],
     [3, '提出する', <p className="text-muted-foreground">媒体（CD-Rなど）で配送するか、オンラインでアップロードする</p>],
   ]
   const nums = '①②③④⑤⑥'
@@ -201,8 +201,8 @@ export function SubmitFlowFigure() {
       ))}
       <Legend
         items={[
-          [1, '病院のシステム'],
-          [2, 'DPCデータ提出支援ツール'],
+          ['g', '病院のシステム'],
+          [1, 'DPCデータ提出支援ツール'],
           [3, '提出'],
         ]}
       />
@@ -225,18 +225,18 @@ export function ReceiptFileFigure() {
   ]
   return (
     <div className="space-y-2 text-[12.5px] leading-5">
-      <Box tone={1}>
-        <Title tone={1}>IR　医療機関情報</Title>
+      <Box tone="g">
+        <Title tone="g">IR　医療機関情報</Title>
         <p className="text-muted-foreground">ファイルの先頭に1つ</p>
       </Box>
       <div className="relative pr-2 pb-2">
-        <div className="absolute inset-0 translate-x-2 translate-y-2 rounded-md border-[1.5px]" style={{ background: fill(2), borderColor: stroke(2) }} aria-hidden />
-        <div className="absolute inset-0 translate-x-1 translate-y-1 rounded-md border-[1.5px]" style={{ background: fill(2), borderColor: stroke(2) }} aria-hidden />
-        <Box tone={2} className="relative">
-          <Title tone={2}>RE　レセプト共通（レセプト1件の見出し）</Title>
+        <div className="absolute inset-0 translate-x-2 translate-y-2 rounded-md border-[1.5px]" style={{ background: fill(1), borderColor: stroke(1) }} aria-hidden />
+        <div className="absolute inset-0 translate-x-1 translate-y-1 rounded-md border-[1.5px]" style={{ background: fill(1), borderColor: stroke(1) }} aria-hidden />
+        <Box tone={1} className="relative">
+          <Title tone={1}>RE　レセプト共通（レセプト1件の見出し）</Title>
           <div className="mt-1.5 flex flex-wrap gap-1">
             {recs.map(([id, name]) => (
-              <Chip key={id} tone={3}>
+              <Chip key={id} tone="g">
                 <b className="font-mono">{id}</b> {name}
               </Chip>
             ))}
@@ -245,15 +245,14 @@ export function ReceiptFileFigure() {
         </Box>
       </div>
       <p className="text-center text-[12px] text-muted-foreground">レセプトの件数だけ、RE以下をくり返す</p>
-      <Box tone={1}>
-        <Title tone={1}>GO　診療報酬請求書</Title>
+      <Box tone="g">
+        <Title tone="g">GO　診療報酬請求書</Title>
         <p className="text-muted-foreground">ファイルの最後に1つ（総件数・総合計点数）</p>
       </Box>
       <Legend
         items={[
-          [1, 'ファイルに1つ'],
-          [2, 'レセプトの見出し'],
-          [3, 'レセプトの中身'],
+          ['g', 'ファイルに1つ'],
+          [1, 'レセプト1件分（RE以下をくり返す）'],
         ]}
       />
     </div>

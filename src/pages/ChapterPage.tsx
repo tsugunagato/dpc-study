@@ -22,7 +22,7 @@ export function ChapterPage({ id }: { id: string }) {
         lead={chapter.lead}
         back={{ to: '/learn', label: '学ぶ' }}
       />
-      <nav aria-label="この章の見出し" className="mb-6 rounded-xl border bg-card p-3">
+      <nav aria-label="この章の見出し" className="mb-10 rounded-lg border bg-card p-4">
         <ol className="space-y-1 text-sm">
           {chapter.sections.map((s, i) => (
             <li key={i}>
@@ -36,10 +36,10 @@ export function ChapterPage({ id }: { id: string }) {
           ))}
         </ol>
       </nav>
-      <div className="space-y-8">
+      <div className="space-y-12">
         {chapter.sections.map((s, i) => (
           <section key={i} id={`sec-${i}`} className="scroll-mt-4">
-            <h2 className="mb-3 border-l-4 border-primary pl-3 text-lg font-bold">{s.heading}</h2>
+            <h2 className="mb-4 border-b pb-2 text-[21px] leading-snug font-bold">{s.heading}</h2>
             <Blocks blocks={s.blocks} />
           </section>
         ))}

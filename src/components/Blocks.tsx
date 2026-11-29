@@ -8,7 +8,7 @@ import { EnglishTerm } from './EnglishTerm'
 
 export function Blocks({ blocks }: { blocks: Block[] }) {
   return (
-    <div className="space-y-3 text-[15px] leading-7 text-foreground/90">
+    <div className="space-y-5 text-[16px] leading-[1.85] text-foreground/90">
       {blocks.map((b, i) => (
         <BlockView key={i} block={b} />
       ))}
@@ -46,7 +46,7 @@ function BlockView({ block }: { block: Block }) {
       )
     case 'formula':
       return (
-        <div className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm leading-6 font-medium text-foreground">
+        <div className="rounded-lg border-l-2 border-primary bg-muted px-4 py-3 text-[15px] leading-7 font-medium text-foreground">
           <RichText text={block.text} />
         </div>
       )
@@ -65,7 +65,7 @@ function BlockView({ block }: { block: Block }) {
       return (
         <a
           href={href(block.to)}
-          className="flex items-center justify-between rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-[14px] font-medium text-primary hover:bg-primary/10"
+          className="flex items-center justify-between rounded-lg border bg-card px-4 py-3 text-[14px] font-medium text-primary hover:bg-muted"
         >
           {block.label}
           <ChevronRight className="size-4" aria-hidden />
@@ -73,10 +73,10 @@ function BlockView({ block }: { block: Block }) {
       )
     case 'note':
       return (
-        <Alert className="border-primary/30 bg-accent/40">
-          <Info className="text-primary" />
+        <Alert className="border-0 bg-muted">
+          <Info className="text-muted-foreground" />
           {block.title && <AlertTitle>{block.title}</AlertTitle>}
-          <AlertDescription className="text-[14px] leading-6 text-foreground/85">
+          <AlertDescription className="text-[15px] leading-7 text-foreground/85">
             <RichText text={block.text} />
           </AlertDescription>
         </Alert>
@@ -86,27 +86,27 @@ function BlockView({ block }: { block: Block }) {
     case 'figure': {
       const Figure = figures[block.id]
       return (
-        <figure className="space-y-1.5">
-          <div className="overflow-x-auto rounded-lg border bg-card p-2 sm:p-3">
+        <figure className="my-8 rounded-lg border bg-card p-3 sm:p-5">
+          <div className="overflow-x-auto">
             <Figure />
           </div>
-          <figcaption className="text-xs leading-5 text-muted-foreground">{block.caption}</figcaption>
+          <figcaption className="mt-3 text-[13px] leading-[1.6] text-muted-foreground">{block.caption}</figcaption>
         </figure>
       )
     }
     case 'table':
       return (
-        <figure className="space-y-1">
-          {block.caption && <figcaption className="text-sm font-medium">{block.caption}</figcaption>}
+        <figure className="my-8 space-y-2">
+          {block.caption && <figcaption className="text-[14px] font-semibold">{block.caption}</figcaption>}
           <div className="overflow-x-auto rounded-lg border bg-card">
-            <table className="w-full min-w-max border-collapse text-[13px] leading-5">
-              <thead className="bg-muted/70">
+            <table className="w-full min-w-max border-collapse text-[13px] leading-[1.6]">
+              <thead className="bg-muted">
                 <tr>
                   {block.head.map((h, i) => (
                     <th
                       key={i}
                       className={
-                        'px-3 py-2 text-left font-medium whitespace-nowrap ' +
+                        'border-b px-3 py-2.5 text-left text-[12px] font-semibold whitespace-nowrap ' +
                         (i === 0 ? 'sticky left-0 z-[1] bg-muted' : '')
                       }
                     >
@@ -117,12 +117,12 @@ function BlockView({ block }: { block: Block }) {
               </thead>
               <tbody>
                 {block.rows.map((row, r) => (
-                  <tr key={r} className="border-t">
+                  <tr key={r} className="border-b last:border-b-0">
                     {row.map((cell, c) => (
                       <td
                         key={c}
                         className={
-                          'px-3 py-2 align-top ' +
+                          'px-3 py-2.5 align-top ' +
                           (c === 0 ? 'sticky left-0 z-[1] bg-card ' : '') +
                           (/^[\d,.]+$/.test(cell) ? 'text-right tabular-nums' : '')
                         }
@@ -135,7 +135,7 @@ function BlockView({ block }: { block: Block }) {
               </tbody>
             </table>
           </div>
-          {block.note && <p className="text-xs text-muted-foreground">{block.note}</p>}
+          {block.note && <p className="text-[13px] leading-[1.6] text-muted-foreground">{block.note}</p>}
         </figure>
       )
   }

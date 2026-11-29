@@ -9,7 +9,7 @@ export type Tone = 1 | 2 | 3 | 'g'
 
 export const fill = (t: Tone) => (t === 'g' ? 'var(--fig-g1)' : `var(--fig-l${t}s)`)
 export const stroke = (t: Tone) => (t === 'g' ? 'var(--fig-g2)' : `var(--fig-l${t})`)
-export const ink = (t: Tone) => (t === 'g' ? 'var(--muted-foreground)' : `var(--fig-t${t})`)
+export const ink = (t: Tone) => (t === 'g' ? 'var(--foreground)' : `var(--fig-t${t})`)
 
 /** SVG の外枠。幅いっぱいに伸び、文字は viewBox に合わせて縮む */
 export function Svg({ w, h, label, children }: { w: number; h: number; label: string; children: ReactNode }) {
