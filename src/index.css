@@ -4,6 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  color-scheme: light;
   --radius: 0.75rem;
   --background: #faf9f6;
   --foreground: #1c1917;
@@ -43,40 +44,40 @@
   --fig-t3: #854d0e;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #1a1917;
-    --foreground: #eeece8;
-    --card: #23221f;
-    --card-foreground: #eeece8;
-    --popover: #23221f;
-    --popover-foreground: #eeece8;
-    --primary: oklch(0.72 0.11 182);
-    --primary-foreground: oklch(0.18 0.03 190);
-    --secondary: oklch(0.27 0.02 195);
-    --secondary-foreground: oklch(0.94 0.01 190);
-    --muted: #2b2a26;
-    --muted-foreground: #b4afa6;
-    --accent: oklch(0.3 0.03 190);
-    --accent-foreground: oklch(0.96 0.005 190);
-    --destructive: oklch(0.704 0.191 22.216);
-    --success: oklch(0.72 0.14 150);
-    --border: oklch(1 0 0 / 12%);
-    --input: oklch(1 0 0 / 16%);
-    --ring: oklch(0.6 0.08 186);
-    --fig-l1: #0f9f91;
-    --fig-l2: #3b7ddd;
-    --fig-l3: #b8860b;
-    --fig-l1s: #10302c;
-    --fig-l2s: #1c2a40;
-    --fig-l3s: #3a3012;
-    --fig-g1: #1a1917;
-    --fig-g2: #57534e;
-    --fig-line: #a8a29e;
-    --fig-t1: #5fd0c2;
-    --fig-t2: #8fb4f0;
-    --fig-t3: #f2cc60;
-  }
+/* ダークの配色。html に .dark が付いたときに効く（端末の設定か、手動の切り替えで付く。src/lib/theme.ts） */
+:root.dark {
+  color-scheme: dark;
+  --background: #1a1917;
+  --foreground: #eeece8;
+  --card: #23221f;
+  --card-foreground: #eeece8;
+  --popover: #23221f;
+  --popover-foreground: #eeece8;
+  --primary: oklch(0.72 0.11 182);
+  --primary-foreground: oklch(0.18 0.03 190);
+  --secondary: oklch(0.27 0.02 195);
+  --secondary-foreground: oklch(0.94 0.01 190);
+  --muted: #2b2a26;
+  --muted-foreground: #b4afa6;
+  --accent: oklch(0.3 0.03 190);
+  --accent-foreground: oklch(0.96 0.005 190);
+  --destructive: oklch(0.704 0.191 22.216);
+  --success: oklch(0.72 0.14 150);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.6 0.08 186);
+  --fig-l1: #0f9f91;
+  --fig-l2: #3b7ddd;
+  --fig-l3: #b8860b;
+  --fig-l1s: #10302c;
+  --fig-l2s: #1c2a40;
+  --fig-l3s: #3a3012;
+  --fig-g1: #1a1917;
+  --fig-g2: #57534e;
+  --fig-line: #a8a29e;
+  --fig-t1: #5fd0c2;
+  --fig-t2: #8fb4f0;
+  --fig-t3: #f2cc60;
 }
 
 @theme inline {

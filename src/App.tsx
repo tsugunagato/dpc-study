@@ -1,4 +1,6 @@
 import { useHashPath } from '@/lib/router'
+import { Monitor, Moon, Sun } from 'lucide-react'
+import { themeLabel, useTheme } from '@/lib/theme'
 import { BottomNav } from '@/components/BottomNav'
 import { AppFooter } from '@/components/AppFooter'
 import { LearnIndex } from '@/pages/LearnIndex'
@@ -43,6 +45,8 @@ function route(path: string) {
 
 export default function App() {
   const path = useHashPath()
+  const { theme, next, cycle } = useTheme()
+  const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor
   const tabPath = path.startsWith('/cards') ? '/quiz' : path.startsWith('/notes') ? '/learn' : path
   return (
     <div className="min-h-dvh bg-background">
@@ -54,6 +58,16 @@ export default function App() {
             <span className="text-[11px] text-muted-foreground">病院データのしくみ帳</span>
           </a>
           <span className="ml-auto rounded-full border px-2 py-0.5 text-[10px] text-muted-foreground">非公式</span>
+          <button
+            type="button"
+            onClick={cycle}
+            aria-label={`外観：${themeLabel[theme]}（押すと${themeLabel[next]}）`}
+            title={`外観：${themeLabel[theme]}`}
+            className="-mr-1.5 flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <ThemeIcon className="size-4" aria-hidden />
+            {themeLabel[theme]}
+          </button>
         </div>
       </div>
       <NoteCaptureProvider>
