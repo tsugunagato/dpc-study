@@ -63,10 +63,9 @@ export default function App() {
             onClick={cycle}
             aria-label={`外観：${themeLabel[theme]}（押すと${themeLabel[next]}）`}
             title={`外観：${themeLabel[theme]}`}
-            className="-mr-1.5 flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="-mr-1.5 flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            <ThemeIcon className="size-4" aria-hidden />
-            {themeLabel[theme]}
+            <ThemeIcon className="size-[18px]" aria-hidden />
           </button>
         </div>
       </div>
