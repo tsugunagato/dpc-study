@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 
 const PREFIX = 'dpc-study:'
+/** 同じ画面の別の部品にも書き換えを知らせる（storage イベントは別のタブにしか届かない） */
+const LOCAL_EVENT = 'dpc-study-storage'
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -17,6 +19,8 @@ function write<T>(key: string, value: T) {
   } catch {
     // プライベートモードなどで保存できなくても動作は続ける
   }
+  // 描画の途中で他の部品を更新しないよう、少し後で知らせる
+  queueMicrotask(() => window.dispatchEvent(new CustomEvent(LOCAL_EVENT, { detail: key })))
 }
 
 /** localStorage に保存される状態。保存できない環境ではメモリ上だけで動く */
@@ -26,8 +30,15 @@ export function useStoredState<T>(key: string, fallback: T) {
     const onStorage = (e: StorageEvent) => {
       if (e.key === PREFIX + key) setValue(read(key, fallback))
     }
+    const onLocal = (e: Event) => {
+      if ((e as CustomEvent<string>).detail === key) setValue(read(key, fallback))
+    }
     window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
+    window.addEventListener(LOCAL_EVENT, onLocal)
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      window.removeEventListener(LOCAL_EVENT, onLocal)
+    }
     // fallback は初期値なので依存に入れない
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])

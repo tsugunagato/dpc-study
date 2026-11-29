@@ -1,4 +1,5 @@
-import { ChevronRight, Database } from 'lucide-react'
+import { ChevronRight, Database, NotebookPen } from 'lucide-react'
+import { useNotes } from '@/lib/notes'
 import { chapters } from '@/content/chapters'
 import { questions } from '@/content/quiz'
 import { href } from '@/lib/router'
@@ -9,12 +10,27 @@ import { Badge } from '@/components/ui/badge'
 
 export function LearnIndex() {
   const { correctCount } = useQuizProgress()
+  const { notes } = useNotes()
+  const unsent = notes.filter((n) => !n.sentAt).length
   return (
     <>
       <PageHeader
         title="病院データを学ぶ"
         lead="厚生労働省の公開資料をもとに、DPCデータを入り口に、レセプト・施設基準・病床機能報告・NDBまで、病院データのしくみをエンジニア向けに整理しました。上から順に読むと全体がつながります。"
       />
+      <a
+        href={href('/notes')}
+        className="mb-4 flex items-center justify-between rounded-lg border bg-card px-4 py-3 text-[14px] hover:bg-muted"
+      >
+        <span className="flex items-center gap-2">
+          <NotebookPen className="size-4 text-muted-foreground" aria-hidden />
+          わからないメモ
+        </span>
+        <span className="flex items-center gap-1 text-[13px] text-muted-foreground">
+          {notes.length > 0 ? `${notes.length}件${unsent ? `（未送信 ${unsent}）` : ''}` : 'まだありません'}
+          <ChevronRight className="size-4" aria-hidden />
+        </span>
+      </a>
       <ol className="space-y-3">
         {chapters.map((c, i) => {
           const total = questions.filter((q) => q.chapter === c.id).length

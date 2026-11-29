@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { execSync } from 'node:child_process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -7,8 +8,19 @@ import { VitePWA } from 'vite-plugin-pwa'
 // GitHub Pages のプロジェクトサイト（https://<user>.github.io/dpc-study/）で配信する
 const base = '/dpc-study/'
 
+// わからないメモに「どの版を読んでいたか」を残すため、ビルド元のコミットを埋め込む
+function commit() {
+  if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7)
+  try {
+    return execSync('git rev-parse --short HEAD').toString().trim()
+  } catch {
+    return 'dev'
+  }
+}
+
 export default defineConfig({
   base,
+  define: { __APP_COMMIT__: JSON.stringify(commit()) },
   plugins: [
     react(),
     tailwindcss(),

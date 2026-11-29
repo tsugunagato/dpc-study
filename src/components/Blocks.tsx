@@ -1,22 +1,66 @@
 import type { Block } from '@/content/types'
 import { RichText } from './RichText'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { ChevronRight, Info } from 'lucide-react'
+import { ChevronRight, Info, MessageCircleQuestion } from 'lucide-react'
 import { href } from '@/lib/router'
 import { figures } from './figures'
 import { EnglishTerm } from './EnglishTerm'
+import { ANCHOR_ATTR, useOpenNote } from './notes/NoteCapture'
+import { blockHash } from '@/lib/blockHash'
+import type { ChapterAnchor } from '@/lib/notes'
 
-export function Blocks({ blocks }: { blocks: Block[] }) {
+/** 章の本文として表示するときに渡す。段落ごとに「わからないメモ」の位置情報を付ける */
+export type SectionAnchor = Pick<ChapterAnchor, 'chapterId' | 'sectionIndex' | 'sectionHeading'>
+
+export function Blocks({
+  blocks,
+  anchor,
+  marked,
+}: {
+  blocks: Block[]
+  anchor?: SectionAnchor
+  /** まだわからないメモが付いている段落の番号 */
+  marked?: Set<number>
+}) {
+  const openNote = useOpenNote()
   return (
     <div className="space-y-5 text-[16px] leading-[1.85] text-foreground/90">
-      {blocks.map((b, i) => (
-        <BlockView key={i} block={b} />
-      ))}
+      {blocks.map((b, i) => {
+        if (!anchor) return <BlockView key={i} block={b} />
+        const a: ChapterAnchor = { type: 'chapter', ...anchor, blockIndex: i, blockType: b.type, blockHash: blockHash(b) }
+        const onNote = openNote ? () => openNote({ anchor: a, presetKind: 'figure' }) : undefined
+        return (
+          <div key={i} {...{ [ANCHOR_ATTR]: JSON.stringify(a) }} className="relative">
+            {marked?.has(i) && (
+              <span
+                className="absolute top-3 -left-2.5 size-1.5 rounded-full bg-[var(--fig-l3)]"
+                title="わからないメモがあります"
+                aria-hidden
+              />
+            )}
+            <BlockView block={b} onNote={onNote} />
+          </div>
+        )
+      })}
     </div>
   )
 }
 
-function BlockView({ block }: { block: Block }) {
+/** 図・表の下に置く「わかりにくい」ボタン */
+function NoteButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="mt-2 ml-auto flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground"
+    >
+      <MessageCircleQuestion className="size-3.5" aria-hidden />
+      {label}
+    </button>
+  )
+}
+
+function BlockView({ block, onNote }: { block: Block; onNote?: () => void }) {
   switch (block.type) {
     case 'p':
       return (
@@ -91,6 +135,7 @@ function BlockView({ block }: { block: Block }) {
             <Figure />
           </div>
           <figcaption className="mt-3 text-[13px] leading-[1.6] text-muted-foreground">{block.caption}</figcaption>
+          {onNote && <NoteButton label="この図がわかりにくい" onClick={onNote} />}
         </figure>
       )
     }
@@ -136,6 +181,7 @@ function BlockView({ block }: { block: Block }) {
             </table>
           </div>
           {block.note && <p className="text-[13px] leading-[1.6] text-muted-foreground">{block.note}</p>}
+          {onNote && <NoteButton label="この表がわかりにくい" onClick={onNote} />}
         </figure>
       )
   }

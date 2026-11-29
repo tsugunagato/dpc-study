@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Check, ChevronRight, RotateCcw, X } from 'lucide-react'
+import { Check, ChevronRight, MessageCircleQuestion, RotateCcw, X } from 'lucide-react'
+import { useOpenNote } from '@/components/notes/NoteCapture'
 import { questions, quizChapters } from '@/content/quiz'
 import type { QuizChapterId } from '@/content/types'
 import { href } from '@/lib/router'
@@ -31,6 +32,7 @@ export function QuizRun({ chapter }: { chapter: string }) {
   const meta = quizChapters.find((c) => c.id === chapter)
   const list = questions.filter((q) => q.chapter === chapter)
   const { record } = useQuizProgress()
+  const openNote = useOpenNote()
   const [index, setIndex] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
   const [score, setScore] = useState(0)
@@ -145,6 +147,16 @@ export function QuizRun({ chapter }: { chapter: string }) {
             <p className="mb-1 font-semibold">{picked === q.answer ? '正解' : '不正解'}</p>
             <RichText text={q.explanation} />
           </div>
+          {openNote && (
+            <button
+              type="button"
+              onClick={() => openNote({ anchor: { type: 'quiz', questionId: q.id, chapterId: q.chapter } })}
+              className="ml-auto flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground"
+            >
+              <MessageCircleQuestion className="size-3.5" aria-hidden />
+              解説がわかりにくい
+            </button>
+          )}
           <Button
             size="lg"
             className="w-full"

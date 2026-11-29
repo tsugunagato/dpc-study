@@ -119,3 +119,8 @@
     font-feature-settings: "palt";
   }
 }
+
+/* わからないメモを付けた文字列（CSS Custom Highlight API） */
+::highlight(dpc-note) {
+  background-color: color-mix(in oklab, var(--fig-l3) 24%, transparent);
+}

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchMisses } from '@/lib/notes'
 import { BookMarked, ChevronRight, Hash, Search, X } from 'lucide-react'
 import { terms } from '@/content/glossary'
 import { getDataFile } from '@/content/files'
@@ -40,6 +41,17 @@ export function SearchPage() {
       )
       .sort((a, b) => a.reading.localeCompare(b.reading, 'ja'))
   }, [q, cat])
+
+  // 1件も見つからなかった言葉を、手を止めてから少し待って記録する（解説が足りない用語の候補）
+  const { add: addMiss } = useSearchMisses()
+  const missed = cat === 'すべて' && q.trim().length > 0 && results.length === 0 ? q.trim() : ''
+  useEffect(() => {
+    if (!missed) return
+    const t = window.setTimeout(() => addMiss(missed), 1500)
+    return () => window.clearTimeout(t)
+    // addMiss は毎回作り直されるので依存に入れない
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [missed])
 
   const sourceRefs = useMemo(() => {
     const seen = new Map<string, Term['sources'][number]>()

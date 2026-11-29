@@ -14,12 +14,14 @@ import { QuizIndex } from '@/pages/QuizIndex'
 import { QuizRun } from '@/pages/QuizRun'
 import { Flashcards } from '@/pages/Flashcards'
 import { NotFound } from '@/pages/NotFound'
+import { NotesPage } from '@/pages/NotesPage'
+import { NoteCaptureProvider } from '@/components/notes/NoteCapture'
 
 function route(path: string) {
-  const [, top, sub] = path.split('/')
+  const [, top, sub, sub2] = path.split('/')
   switch (top) {
     case 'learn':
-      return sub ? <ChapterPage key={sub} id={sub} /> : <LearnIndex />
+      return sub ? <ChapterPage key={sub} id={sub} section={sub2} /> : <LearnIndex />
     case 'files':
       if (sub === 'sql') return <SqlPage />
       return sub ? <FileDetail key={sub} id={sub} /> : <FilesIndex />
@@ -32,6 +34,8 @@ function route(path: string) {
       return sub ? <QuizRun key={sub} chapter={sub} /> : <QuizIndex />
     case 'cards':
       return <Flashcards />
+    case 'notes':
+      return <NotesPage />
     default:
       return <NotFound />
   }
@@ -39,7 +43,7 @@ function route(path: string) {
 
 export default function App() {
   const path = useHashPath()
-  const tabPath = path.startsWith('/cards') ? '/quiz' : path
+  const tabPath = path.startsWith('/cards') ? '/quiz' : path.startsWith('/notes') ? '/learn' : path
   return (
     <div className="min-h-dvh bg-background">
       <div className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -52,10 +56,12 @@ export default function App() {
           <span className="ml-auto rounded-full border px-2 py-0.5 text-[10px] text-muted-foreground">非公式</span>
         </div>
       </div>
-      <main className="mx-auto max-w-2xl px-4 pt-5 pb-24">
-        {route(path)}
-        <AppFooter />
-      </main>
+      <NoteCaptureProvider>
+        <main className="mx-auto max-w-2xl px-4 pt-5 pb-24">
+          {route(path)}
+          <AppFooter />
+        </main>
+      </NoteCaptureProvider>
       <BottomNav path={tabPath} />
     </div>
   )
