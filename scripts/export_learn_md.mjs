@@ -1,8 +1,16 @@
 // 「学ぶ」タブの原稿を、読み手レビュー用の Markdown に書き出す（公開しない作業用ファイル）
-// 使い方: node scripts/export_learn_md.mjs [章id ...] > review/learn.md
+// 使い方: node scripts/export_learn_md.mjs [--quiz] [章id ...] > review/learn.md
+// --shots=<画像の置き場所> を付けると、図と表を scripts/shoot_figures.mjs で撮った画像への参照に置き換える（読み手が実物を見る）
+// --quiz を付けると、各章の最後にクイズの問題を、文書の最後に答えと解説をまとめて付ける
 import { pathToFileURL } from 'node:url'
 const order = ['overview', 'hospitals', 'keisu', 'flow', 'receipt', 'shisetsu', 'bed', 'ndb']
-const pick = process.argv.slice(2).length ? process.argv.slice(2) : order
+const argv = process.argv.slice(2)
+const withQuiz = argv.includes('--quiz')
+const shots = argv.find((a) => a.startsWith('--shots='))?.slice(8)
+const ids = argv.filter((a) => !a.startsWith('--'))
+const pick = ids.length ? ids : order
+const { questions } = await import(pathToFileURL('src/content/quiz.ts').href)
+const answers = []
 const FIG = {
   dpcCode: '14個の四角に「0 1 0 0 1 0 x x 9 9 0 0 0 x」が並ぶ。1〜6桁目（疾患コード、上2桁はMDC）が1層目・傷病名、9〜10桁目（手術）が2層目、7・8桁目（病態等・年齢等）と11〜14桁目（処置等1・処置等2・副傷病・重症度等）が3層目・その他。層ごとに色が違う（紫・橙・グレー。この図だけの色分け）。',
   hokatsu: '左の箱「包括部分：診断群分類点数表の点数 × 医療機関別係数 × 入院日数（入院基本料、検査、画像診断、投薬、注射、処置 など）」＋ 右の箱「出来高部分：医科点数表で行為ごとに点数を積み上げる（手術（Kコード）など、包括の一覧にないもの）」→ 下に「実際の請求 → Dファイル」。注記「入院EF統合ファイルには、包括された行為も含めて、すべての行為が出来高で計算した点数つきで入ります。」',
@@ -24,6 +32,8 @@ for (const [i, id] of order.entries()) {
   const mod = await import(pathToFileURL(`src/content/chapters/${id}.ts`).href)
   const ch = Object.values(mod)[0]
   out.push(`# 第${i + 1}章 ${ch.title}\n\n${ch.lead}\n`)
+  let shot = 0
+  const shotRef = () => `［${shots}/${String(i + 1).padStart(2, '0')}-${id}-${String(++shot).padStart(2, '0')}.png の画像を見る］\n`
   for (const s of ch.sections) {
     out.push(`## ${s.heading}\n`)
     for (const b of s.blocks) {
@@ -35,12 +45,29 @@ for (const [i, id] of order.entries()) {
       else if (b.type === 'link') out.push(`［リンク：${b.label}］\n`)
       else if (b.type === 'note') out.push(`> **${b.title ?? '注'}**：${b.text}\n`)
       else if (b.type === 'english') out.push(`［英語の意味（開閉）：${b.term} = ${b.full}］\n` + b.words.map((x) => `- ${x.w}：${x.meaning}` + (x.nuance ? `／${x.nuance}` : '')).join('\n') + '\n' + (b.note ? `（${b.note}）\n` : ''))
-      else if (b.type === 'figure') out.push(`［図］${FIG[b.id]}\n（図の説明：${b.caption}）\n`)
+      else if (b.type === 'figure') out.push(shots ? shotRef() : `［図］${FIG[b.id]}\n（図の説明：${b.caption}）\n`)
+      else if (b.type === 'table' && shots) out.push(shotRef())
       else if (b.type === 'table') {
         const rows = [b.head, b.head.map(() => '---'), ...b.rows]
         out.push((b.caption ? `表：${b.caption}\n\n` : '') + rows.map((r) => `| ${r.join(' | ')} |`).join('\n') + '\n' + (b.note ? `\n（${b.note}）\n` : ''))
       }
     }
   }
+  if (withQuiz) {
+    const qs = questions.filter((q) => q.chapter === id)
+    if (qs.length) {
+      out.push(`## 第${i + 1}章のクイズ（答えは文書の最後）\n`)
+      for (const q of qs) {
+        // アプリと同じく選択肢を並べ替える（問題IDから決まる順。書き出すたびに同じ順になる）
+        let h = 0
+        for (const ch of q.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+        const idx = q.choices.map((_, k) => k).sort((x, y) => ((x * 7 + h) % 11) - ((y * 7 + h) % 11))
+        const pos = idx.indexOf(q.answer)
+        out.push(`**${q.id}** ${q.question}\n` + idx.map((k, n) => `  ${'ABCD'[n]}. ${q.choices[k]}`).join('\n') + '\n')
+        answers.push(`**${q.id}** 正解：${'ABCD'[pos]}. ${q.choices[q.answer]}\n解説：${q.explanation}\n`)
+      }
+    }
+  }
 }
+if (withQuiz && answers.length) out.push('# クイズの答えと解説\n', ...answers)
 process.stdout.write(out.join('\n'))

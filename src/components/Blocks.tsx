@@ -173,7 +173,7 @@ function BlockView({ block, onNote }: { block: Block; onNote?: () => void }) {
                           (c === 0 ? 'sticky left-0 z-[1] bg-card ' : '') +
                           (/^[\d,.]+$/.test(cell) ? 'text-right tabular-nums ' : '') +
                           // 短いセル（「10％未満」など）は折り返さず、長いセルの列に幅を譲る
-                          (cell.replaceAll('**', '').length <= 8 ? 'whitespace-nowrap' : '')
+                          (cell.replaceAll('**', '').length <= 10 ? 'whitespace-nowrap' : '')
                         }
                       >
                         <RichText text={cell} />

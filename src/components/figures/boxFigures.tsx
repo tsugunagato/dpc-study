@@ -315,7 +315,7 @@ export function BedFunctionsFigure() {
         <div className="flex-1 space-y-1.5">
           {rows.map(([name, desc, ex, op, isNew]) => (
             <div key={name} className="flex overflow-hidden rounded-md border" style={{ borderColor: stroke('g') }}>
-              <span className="w-2 shrink-0" style={{ background: stroke(1), opacity: op }} aria-hidden />
+              <span className="w-2 shrink-0" style={{ background: 'var(--fig-line)', opacity: op }} aria-hidden />
               <div className="min-w-0 flex-1 px-2.5 py-1.5" style={{ background: fill('g') }}>
                 <p className="flex flex-wrap items-center gap-x-2 font-bold">
                   {name}
