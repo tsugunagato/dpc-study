@@ -61,7 +61,7 @@ export function FileDetail({ id }: { id: string }) {
             {f.format && <p>{f.format}</p>}
           </Fact>
         )}
-        <Fact icon={<KeyRound className="size-4" />} label="キー項目">
+        <Fact icon={<KeyRound className="size-4" />} label="主なキー項目（行を見分けたり、ほかのファイルと結んだりするときに使う項目）">
           <div className="flex flex-wrap gap-1.5 pt-0.5">
             {f.keys.map((k) => (
               <Badge key={k} variant="outline" className="font-normal">

@@ -1,6 +1,7 @@
 // 「学ぶ」の図と表を、スマホの幅で1つずつ画像にする（読み手レビューで、見た目のまま渡すため。公開しない作業用）
 // 使い方: npm run build && npx vite preview --port 4173 &
 //         node scripts/shoot_figures.mjs <出力先> [章id ...]
+//         node scripts/shoot_figures.mjs <出力先> /files /files/yoshiki1 …（「/」で始まる引数は画面のパス。最初の1画面と、図・表・[data-shot] を撮る）
 // 手元の Google Chrome をヘッドレスで起動し、DevTools プロトコルで操作する（追加の依存なし）
 import { spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
@@ -51,7 +52,26 @@ await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, devi
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
 
 const index = []
-for (const ch of pick) {
+for (const route of pick.filter((x) => x.startsWith('/'))) {
+  const name = route.replace(/^\//, '').replaceAll('/', '-') || 'top'
+  await send('Page.navigate', { url: `${BASE}#${route}` })
+  await sleep(1200)
+  await evaluate('scrollTo(0, 0)')
+  const top = await send('Page.captureScreenshot', { format: 'png' })
+  writeFileSync(join(outDir, `${name}-00.png`), Buffer.from(top.data, 'base64'))
+  index.push(`- ${name}-00.png：${route} の最初の画面`)
+  const boxes = await evaluate(`[...document.querySelectorAll('main figure, main [data-shot]')].filter((f) => !f.querySelector('pre')).map((f) => {
+    const r = f.getBoundingClientRect()
+    return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height, label: f.dataset.shot ?? (f.querySelector('table') ? '表' : '図') }
+  })`)
+  for (const [i, b] of boxes.entries()) {
+    const file = `${name}-${String(i + 1).padStart(2, '0')}.png`
+    const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: Math.max(0, b.x - 8), y: Math.max(0, b.y - 8), width: b.w + 16, height: b.h + 16, scale: 1 } })
+    writeFileSync(join(outDir, file), Buffer.from(shot.data, 'base64'))
+    index.push(`- ${file}：${route} の${b.label}`)
+  }
+}
+for (const ch of pick.filter((x) => !x.startsWith('/'))) {
   const no = order.indexOf(ch) + 1
   await send('Page.navigate', { url: `${BASE}#/learn/${ch}` })
   await sleep(1200)

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 /** 結合キーの図。スマホ幅でも崩れないよう、ファイルの組ごとに縦に並べる */
 export function JoinDiagram({ joins, highlight }: { joins: Join[]; highlight?: string }) {
   return (
-    <ol className="space-y-3">
+    <ol className="space-y-3" data-shot="結合キーの図">
       {joins.map((j, i) => (
         <li key={i} className="rounded-xl border bg-card p-3">
           <div className="flex items-stretch gap-2">
