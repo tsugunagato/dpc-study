@@ -286,10 +286,10 @@ export function NdbVennFigure() {
         参加病院の
       </Tx>
       <Tx x={180} y={111} size={11} weight={600}>
-        入院・外来の
+        入院の診療行為
       </Tx>
-      <Tx x={180} y={126} size={11} weight={600}>
-        診療行為
+      <Tx x={180} y={126} size={9} color={MUTED}>
+        （外来は一部の病院）
       </Tx>
       <Tx x={290} y={74} size={11} weight={600}>
         医療資源を最も
