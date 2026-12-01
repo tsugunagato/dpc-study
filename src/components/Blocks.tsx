@@ -144,14 +144,16 @@ function BlockView({ block, onNote }: { block: Block; onNote?: () => void }) {
         <figure className="my-8 space-y-2">
           {block.caption && <figcaption className="text-[14px] font-semibold">{block.caption}</figcaption>}
           <div className="overflow-x-auto rounded-lg border bg-card">
-            <table className="w-full min-w-max border-collapse text-[13px] leading-[1.6]">
+            {/* 文字は画面の幅で折り返す。列が多くて収まらないときだけ横にスクロールする */}
+            <table className="w-full border-collapse text-[13px] leading-[1.6] [overflow-wrap:anywhere]">
               <thead className="bg-muted">
                 <tr>
                   {block.head.map((h, i) => (
                     <th
                       key={i}
                       className={
-                        'border-b px-3 py-2.5 text-left text-[12px] font-semibold whitespace-nowrap ' +
+                        'min-w-[4.5em] border-b px-3 py-2.5 text-left text-[12px] font-semibold ' +
+                        (h.length <= 4 ? 'whitespace-nowrap ' : '') +
                         (i === 0 ? 'sticky left-0 z-[1] bg-muted' : '')
                       }
                     >
@@ -167,9 +169,11 @@ function BlockView({ block, onNote }: { block: Block; onNote?: () => void }) {
                       <td
                         key={c}
                         className={
-                          'px-3 py-2.5 align-top ' +
+                          'min-w-[4.5em] px-3 py-2.5 align-top ' +
                           (c === 0 ? 'sticky left-0 z-[1] bg-card ' : '') +
-                          (/^[\d,.]+$/.test(cell) ? 'text-right tabular-nums' : '')
+                          (/^[\d,.]+$/.test(cell) ? 'text-right tabular-nums ' : '') +
+                          // 短いセル（「10％未満」など）は折り返さず、長いセルの列に幅を譲る
+                          (cell.replaceAll('**', '').length <= 8 ? 'whitespace-nowrap' : '')
                         }
                       >
                         <RichText text={cell} />

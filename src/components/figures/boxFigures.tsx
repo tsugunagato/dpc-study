@@ -338,3 +338,85 @@ export function BedFunctionsFigure() {
     </div>
   )
 }
+
+/* ------------------------------------------------------------------ */
+/* 医科点数表の章立てと包括の範囲（模式図）                                */
+/* ------------------------------------------------------------------ */
+type PartState = 'all' | 'part' | 'none'
+const TENSU: { chapter: string; parts: [string, string, PartState, string?][] }[] = [
+  {
+    chapter: '第1章 基本診療料',
+    parts: [['第2部', '入院料等', 'part', '第1節 入院基本料・第2節 入院基本料等加算・第4節 短期滞在手術等基本料']],
+  },
+  {
+    chapter: '第2章 特掲診療料',
+    parts: [
+      ['第1部', '医学管理等', 'all'],
+      ['第2部', '在宅医療', 'none'],
+      ['第3部', '検査', 'all'],
+      ['第4部', '画像診断', 'all'],
+      ['第5部', '投薬', 'all'],
+      ['第6部', '注射', 'all'],
+      ['第7部', 'リハビリテーション', 'part', '第2節 薬剤料'],
+      ['第8部', '精神科専門療法', 'part', '第2節 薬剤料'],
+      ['第9部', '処置', 'all'],
+      ['第10部', '手術', 'none', '区分番号がKで始まる（Kコード）'],
+      ['第11部', '麻酔', 'none'],
+      ['第12部', '放射線治療', 'none'],
+      ['第13部', '病理診断', 'part', '第1節 病理標本作製料'],
+    ],
+  },
+]
+const STATE_LABEL: Record<PartState, string> = { all: '包括', part: '一部の節が包括', none: '出来高' }
+
+export function TensuPartsFigure() {
+  return (
+    <div className="text-[12.5px] leading-5">
+      <p className="mb-2 text-[12px] text-muted-foreground">医科点数表の章立て（模式図。実物の画面ではありません）</p>
+      <div className="space-y-3">
+        {TENSU.map((c) => (
+          <div key={c.chapter}>
+            <p className="mb-1 font-bold">{c.chapter}</p>
+            <ul className="space-y-1">
+              {c.parts.map(([no, name, st, sub]) => {
+                const tone: Tone = st === 'none' ? 2 : 1
+                const example = c.chapter.startsWith('第2章') && no === '第3部'
+                return (
+                  <li
+                    key={no}
+                    className="relative rounded-md border-[1.5px] px-2.5 py-1"
+                    style={{
+                      background: st === 'part' ? 'var(--card)' : fill(tone),
+                      borderColor: stroke(tone),
+                      borderStyle: st === 'part' ? 'dashed' : 'solid',
+                      outline: example ? '2.5px solid var(--foreground)' : undefined,
+                      outlineOffset: example ? 2 : undefined,
+                    }}
+                  >
+                    <div className="flex items-baseline gap-2">
+                      <span className="w-[3.6em] shrink-0 tabular-nums text-muted-foreground">{no}</span>
+                      <span className="font-semibold">{name}</span>
+                      <span className="ml-auto shrink-0 text-[11.5px] font-semibold" style={{ color: ink(tone) }}>
+                        {STATE_LABEL[st]}
+                      </span>
+                    </div>
+                    {sub && <p className="pl-[calc(3.6em+0.5rem)] text-[11.5px] text-muted-foreground">{st === 'part' ? `包括されるのは ${sub}` : sub}</p>}
+                    {example && (
+                      <p className="pl-[calc(3.6em+0.5rem)] text-[11.5px] font-bold">↑ 本文の例「第2章第3部＝検査」</p>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <Legend
+        items={[
+          [1, '包括（診断群分類点数表の点数に含まれる）'],
+          [2, '出来高（包括の一覧にない）'],
+        ]}
+      />
+    </div>
+  )
+}

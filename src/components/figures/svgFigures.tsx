@@ -56,14 +56,18 @@ function Bracket({ x1, x2, y, dir, color, bar }: { x1: number; x2: number; y: nu
 /* DPCコード（14桁）の構造                                              */
 /* ------------------------------------------------------------------ */
 const DIG = ['0', '1', '0', '0', '1', '0', 'x', 'x', '9', '9', '0', '0', '0', 'x']
-const LAYER: Tone[] = [1, 1, 1, 1, 1, 1, 3, 3, 2, 2, 3, 3, 3, 3]
+// 層の色。第1章のほかの図（包括＝青緑、出来高＝青）と意味が重ならないよう、この図だけ紫・橙・グレーを使う
+const L1: Tone = 'c1'
+const L2: Tone = 'c2'
+const L3: Tone = 'g'
+const LAYER: Tone[] = [L1, L1, L1, L1, L1, L1, L3, L3, L2, L2, L3, L3, L3, L3]
 const GROUP = [0, 0, 0, 0, 0, 0, 1, 2, 3, 3, 4, 5, 6, 7]
 const VLBL: Record<number, string> = { 6: '病態等', 7: '年齢等', 10: '処置等１', 11: '処置等２', 12: '副傷病', 13: '重症度等' }
-const SEGS: [number, number, 1 | 2 | 3, string][] = [
-  [0, 5, 1, '傷病名'],
-  [6, 7, 3, 'その他'],
-  [8, 9, 2, '手術'],
-  [10, 13, 3, 'その他'],
+const SEGS: [number, number, Tone, number, string][] = [
+  [0, 5, L1, 1, '傷病名'],
+  [6, 7, L3, 3, 'その他'],
+  [8, 9, L2, 2, '手術'],
+  [10, 13, L3, 3, 'その他'],
 ]
 const CX: number[] = (() => {
   const xs: number[] = []
@@ -103,14 +107,14 @@ export function DpcCodeFigure() {
       {Object.entries(VLBL).map(([k, s]) => (
         <VText key={k} x={CX[Number(k)] + 10} y={84} text={s} />
       ))}
-      {SEGS.map(([a, b, l, name], i) => {
+      {SEGS.map(([a, b, l, n, name], i) => {
         const x1 = CX[a]
         const x2 = CX[b] + 20
         return (
           <g key={i}>
-            <Bracket x1={x1} x2={x2} y={126} dir={-1} color={stroke(l)} bar />
+            <Bracket x1={x1} x2={x2} y={126} dir={-1} color={l === 'g' ? 'var(--fig-line)' : stroke(l)} bar />
             <Tx x={(x1 + x2) / 2} y={141} color={ink(l)} weight={700}>
-              {l}層目
+              {n}層目
             </Tx>
             <Tx x={(x1 + x2) / 2} y={154} size={9.5} color={MUTED}>
               {name}
@@ -197,10 +201,11 @@ const SY = (v: number) => 160 - v * 0.04
 
 export function StairFigure() {
   const { d1, d2, d3, p1, p2, p3 } = STAIR
-  const periods: [number, number, number, 1 | 2 | 3, string][] = [
+  // Ⅰ〜Ⅲはどれも包括（青緑）。入院日Ⅲを超えた後の出来高は青（「包括と出来高」の図と同じ色の意味）
+  const periods: [number, number, number, Tone, string][] = [
     [0, d1, p1, 1, 'Ⅰ'],
-    [d1, d2, p2, 2, 'Ⅱ'],
-    [d2, d3, p3, 3, 'Ⅲ'],
+    [d1, d2, p2, 1, 'Ⅱ'],
+    [d2, d3, p3, 1, 'Ⅲ'],
   ]
   return (
     <Svg w={360} h={196} label="心不全（050130xx9900x0）の1日当たりの点数。1〜7日目は3,150点、8〜14日目は2,242点、15〜60日目は1,906点、61日目以降は出来高">
@@ -231,8 +236,11 @@ export function StairFigure() {
           </g>
         )
       })}
-      <rect x={SX(d3) + 1} y={SY(p3)} width={SX(66) - SX(d3) - 1} height={160 - SY(p3)} fill={fill('g')} stroke={stroke('g')} strokeDasharray="3 2" />
-      <VText x={(SX(d3) + SX(66)) / 2 + 0.5} y={SY(p3) + 16} text="出来高" size={9} color={MUTED} />
+      <rect x={SX(d3) + 1} y={SY(p3)} width={SX(66) - SX(d3) - 1} height={160 - SY(p3)} fill={fill(2)} stroke={stroke(2)} strokeDasharray="3 2" />
+      <VText x={(SX(d3) + SX(66)) / 2 + 0.5} y={SY(p3) + 16} text="出来高" size={9} color={ink(2)} />
+      <Tx x={SX(d2) + 6} y={SY(p3) - 22} size={9} color={ink(1)} weight={600} anchor="start">
+        Ⅰ〜Ⅲは包括（1日当たりの定額）
+      </Tx>
       {[d1, d2, d3].map((d) => (
         <g key={d}>
           <line x1={SX(d)} x2={SX(d)} y1={160} y2={164} stroke={MUTED} />

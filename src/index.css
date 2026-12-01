@@ -42,6 +42,13 @@
   --fig-t1: #0f766e;
   --fig-t2: #1d4ed8;
   --fig-t3: #854d0e;
+  /* 14桁コードの図だけで使う2色（紫・橙）。第1章の包括・出来高の色と見分けるため。dataviz の検査でライト・ダークとも合格 */
+  --fig-c1: #7c3aed;
+  --fig-c2: #c2410c;
+  --fig-c1s: #f5f3ff;
+  --fig-c2s: #fff7ed;
+  --fig-ct1: #6d28d9;
+  --fig-ct2: #9a3412;
 }
 
 /* ダークの配色。html に .dark が付いたときに効く（端末の設定か、手動の切り替えで付く。src/lib/theme.ts） */
@@ -78,6 +85,12 @@
   --fig-t1: #5fd0c2;
   --fig-t2: #8fb4f0;
   --fig-t3: #f2cc60;
+  --fig-c1: #9b6cf0;
+  --fig-c2: #e0703a;
+  --fig-c1s: #2a2140;
+  --fig-c2s: #3a2416;
+  --fig-ct1: #c4b5fd;
+  --fig-ct2: #fdba74;
 }
 
 @theme inline {

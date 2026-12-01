@@ -5,11 +5,14 @@ import { cn } from '@/lib/utils'
  * 図解の共通部品（見た目は「層の色分け」パターン）。
  * 色は3色＋グレーだけを使い、色だけに頼らず必ず文字のラベルを添える。
  */
-export type Tone = 1 | 2 | 3 | 'g'
+export type Tone = 1 | 2 | 3 | 'g' | 'c1' | 'c2'
 
-export const fill = (t: Tone) => (t === 'g' ? 'var(--fig-g1)' : `var(--fig-l${t}s)`)
-export const stroke = (t: Tone) => (t === 'g' ? 'var(--fig-g2)' : `var(--fig-l${t})`)
-export const ink = (t: Tone) => (t === 'g' ? 'var(--foreground)' : `var(--fig-t${t})`)
+// c1・c2 は14桁コードの図だけで使う別の配色（同じ章のほかの図と色の意味が重ならないように）
+export const fill = (t: Tone) =>
+  t === 'g' ? 'var(--fig-g1)' : typeof t === 'string' ? `var(--fig-${t}s)` : `var(--fig-l${t}s)`
+export const stroke = (t: Tone) => (t === 'g' ? 'var(--fig-g2)' : typeof t === 'string' ? `var(--fig-${t})` : `var(--fig-l${t})`)
+export const ink = (t: Tone) =>
+  t === 'g' ? 'var(--foreground)' : typeof t === 'string' ? `var(--fig-${t.replace('c', 'ct')})` : `var(--fig-t${t})`
 
 /** SVG の外枠。幅いっぱいに伸び、文字は viewBox に合わせて縮む */
 export function Svg({ w, h, label, children }: { w: number; h: number; label: string; children: ReactNode }) {
