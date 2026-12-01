@@ -12,7 +12,7 @@ import type { Column } from '@/content/types'
 
 function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
-    <div className="flex gap-3 rounded-lg border bg-card p-3">
+    <div className="flex min-w-0 gap-3 rounded-lg border bg-card p-3">
       <div className="mt-0.5 text-primary">{icon}</div>
       <div className="min-w-0 space-y-0.5">
         <p className="text-xs font-medium text-muted-foreground">{label}</p>
@@ -64,7 +64,7 @@ export function FileDetail({ id }: { id: string }) {
         <Fact icon={<KeyRound className="size-4" />} label="主なキー項目（行を見分けたり、ほかのファイルと結んだりするときに使う項目）">
           <div className="flex flex-wrap gap-1.5 pt-0.5">
             {f.keys.map((k) => (
-              <Badge key={k} variant="outline" className="font-normal">
+              <Badge key={k} variant="outline" className="h-auto font-normal whitespace-normal">
                 {k}
               </Badge>
             ))}
