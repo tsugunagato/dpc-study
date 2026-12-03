@@ -1,14 +1,16 @@
 {
   "name": "dpc-study",
   "private": true,
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "icons": "pwa-assets-generator"
+    "icons": "pwa-assets-generator && pwa-assets-generator --config pwa-assets.bleed.config.ts"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
