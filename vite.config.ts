@@ -28,8 +28,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'icon.svg'],
       manifest: {
-        name: 'Chart 病院データのしくみ帳',
-        short_name: 'Chart',
+        name: 'カルテ - 病院データ帳',
+        short_name: 'カルテ',
         description: '厚生労働省の公開資料をもとに、DPCデータを入り口に、レセプト・施設基準・病床機能報告・NDBまで、病院データのしくみを学ぶ学習アプリ',
         lang: 'ja',
         start_url: base,
