@@ -72,6 +72,7 @@ export type EnglishWord = { w: string; meaning: string; nuance?: string }
 
 export type FigureId =
   | 'dpcCode'
+  | 'fileMap'
   | 'hokatsu'
   | 'tensuParts'
   | 'stair'

@@ -4,7 +4,7 @@ import { href } from '@/lib/router'
 import { PageHeader } from '@/components/PageHeader'
 import { SourceList } from '@/components/SourceList'
 import { JoinDiagram } from '@/components/JoinDiagram'
-import { FileMapFigure } from '@/components/figures/svgFigures'
+import { FileMapFigure, FileMapKeys } from '@/components/figures/svgFigures'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 
@@ -45,14 +45,7 @@ export function FilesIndex() {
         </p>
         <figure className="rounded-xl border bg-card p-3" data-shot="ファイルの全体図">
           <FileMapFigure linkTo={(id) => href(`/files/${id}`)} />
-          <dl className="mt-3 grid gap-1.5 text-[12.5px] leading-5">
-            {MAP_KEYS.map(([k, v]) => (
-              <div key={k} className="flex gap-2">
-                <dt className="w-[4.5em] shrink-0 font-semibold">{k}</dt>
-                <dd className="min-w-0 text-muted-foreground">{v}</dd>
-              </div>
-            ))}
-          </dl>
+          <FileMapKeys items={MAP_KEYS} />
           <figcaption className="mt-3 text-[12px] leading-5 text-muted-foreground">
             線の上の言葉は、結ぶときに使う項目のまとまりです。実線は入院単位、破線は患者単位、点線は病棟の対応表を経由する結び方です。色の意味はこの図の中だけのものです。結ぶときの注意は、下の「ファイル同士の結合キー」を見てください。
           </figcaption>

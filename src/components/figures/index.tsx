@@ -1,10 +1,11 @@
 import type { FigureId } from '@/content/types'
 import type { ComponentType } from 'react'
 import { BedFunctionsFigure, HitsuyodoFigure, HokatsuFigure, HospitalTypesFigure, KeisuStackFigure, ReceiptFileFigure, SubmitFlowFigure, TensuPartsFigure } from './boxFigures'
-import { DpcCodeFigure, MonthTimelineFigure, NdbVennFigure, StairFigure } from './svgFigures'
+import { DpcCodeFigure, FileMapChapterFigure, MonthTimelineFigure, NdbVennFigure, StairFigure } from './svgFigures'
 
 export const figures: Record<FigureId, ComponentType> = {
   dpcCode: DpcCodeFigure,
+  fileMap: FileMapChapterFigure,
   hokatsu: HokatsuFigure,
   tensuParts: TensuPartsFigure,
   stair: StairFigure,

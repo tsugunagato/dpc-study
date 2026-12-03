@@ -1,3 +1,4 @@
+import { href } from '@/lib/router'
 import { Svg, fill, ink, stroke, type Tone } from './parts'
 
 const FG = 'var(--foreground)'
@@ -409,5 +410,38 @@ export function FileMapFigure({ linkTo }: { linkTo?: (id: string) => string }) {
         )
       })}
     </Svg>
+  )
+}
+
+/** 全体図の線の上の言葉の説明。図鑑では注意書きつき、本文では短い版 */
+export function FileMapKeys({ items }: { items: [string, string][] }) {
+  return (
+    <dl className="mt-3 grid gap-1.5 text-[12.5px] leading-5">
+      {items.map(([k, v]) => (
+        <div key={k} className="flex gap-2">
+          <dt className="w-[4.5em] shrink-0 font-semibold">{k}</dt>
+          <dd className="min-w-0 text-muted-foreground">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+const FM_KEYS_SHORT: [string, string][] = [
+  ['入院', '施設コード＋データ識別番号＋入院年月日'],
+  ['入院・日', '「入院」＋実施年月日'],
+  ['入院・月', '「入院」＋実施年月'],
+  ['退院日', '「入院」＋退院年月日'],
+  ['患者', '施設コード＋データ識別番号'],
+  ['病棟', '病棟コード＋調査年月（様式3にある病棟コードの対応を経由する）'],
+]
+
+/** 第4章で使う版。箱を押すと図鑑のカードを開く */
+export function FileMapChapterFigure() {
+  return (
+    <div>
+      <FileMapFigure linkTo={(id) => href(`/files/${id}`)} />
+      <FileMapKeys items={FM_KEYS_SHORT} />
+    </div>
   )
 }
