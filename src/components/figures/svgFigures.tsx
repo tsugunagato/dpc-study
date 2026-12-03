@@ -312,3 +312,102 @@ export function NdbVennFigure() {
     </Svg>
   )
 }
+
+/* ------------------------------------------------------------------ */
+/* ファイルの全体図（ER図風）。図鑑の一覧ページで使う                       */
+/* ------------------------------------------------------------------ */
+const FM_W = 92
+const FM_H = 54
+const FM_COL = [0, 134, 268]
+const FM_ROW = [26, 150, 276]
+
+type FmNode = { id: string; title: string; sub: [string, string]; col: number; row: number; tone: Tone }
+const FM_NODES: FmNode[] = [
+  { id: 'yoshiki4', title: '様式4', sub: ['医科保険以外の', '支払いの有無'], col: 0, row: 0, tone: 1 },
+  { id: 'yoshiki1', title: '様式1', sub: ['退院時サマリ', '1入院に複数'], col: 1, row: 0, tone: 1 },
+  { id: 'k', title: 'Kファイル', sub: ['一次共通ID', '入院×月×保険'], col: 2, row: 0, tone: 1 },
+  { id: 'd', title: 'Dファイル', sub: ['実際の請求', 'DPC対象病院のみ'], col: 0, row: 1, tone: 2 },
+  { id: 'ef-nyuin', title: '入院EF', sub: ['診療行為の明細', '出来高の点数つき'], col: 1, row: 1, tone: 2 },
+  { id: 'h', title: 'Hファイル', sub: ['看護必要度の', '日ごとの評価'], col: 2, row: 1, tone: 2 },
+  { id: 'ef-gairai', title: '外来EF', sub: ['外来の診療行為', '患者単位'], col: 1, row: 2, tone: 'g' },
+  { id: 'yoshiki3', title: '様式3', sub: ['病床・病棟', '病院単位'], col: 2, row: 2, tone: 'g' },
+]
+const FM_ROW_LABEL = ['入院ごと', '入院中の日ごと・行為ごと', '入院のデータ以外']
+
+function FmPill({ x, y, text }: { x: number; y: number; text: string }) {
+  const w = [...text].length * 8.5 + 7
+  return (
+    <g>
+      <rect x={x - w / 2} y={y - 7.5} width={w} height={15} rx={7.5} fill="var(--card)" stroke="var(--fig-line)" strokeWidth={0.8} />
+      <Tx x={x} y={y} size={8.5} center>
+        {text}
+      </Tx>
+    </g>
+  )
+}
+
+export function FileMapFigure({ linkTo }: { linkTo?: (id: string) => string }) {
+  const L = 'var(--fig-line)'
+  const cx = (c: number) => FM_COL[c] + FM_W / 2
+  const solid = { stroke: L, strokeWidth: 1.4, fill: 'none' }
+  const dashed = { ...solid, strokeDasharray: '5 3' }
+  const dotted = { ...solid, strokeDasharray: '1.5 2.5', strokeLinecap: 'round' as const }
+  const rB = FM_ROW[0] + FM_H
+  const rC = FM_ROW[1]
+  const midB = FM_ROW[0] + FM_H / 2
+  const midC = FM_ROW[1] + FM_H / 2
+  const gap = (a: number) => FM_COL[a] + FM_W + (FM_COL[a + 1] - FM_COL[a] - FM_W) / 2
+  const jy = 240
+  return (
+    <Svg w={360} h={FM_ROW[2] + FM_H} label="DPCデータの8ファイルのつながりを示した図。様式1と入院EF統合ファイルを中心に、ほかのファイルがどの項目で結ばれるかを示す">
+      {FM_ROW_LABEL.map((t, i) => (
+        <Tx key={t} x={0} y={FM_ROW[i] - 9} size={10} anchor="start" weight={700} color={MUTED}>
+          {t}
+        </Tx>
+      ))}
+      {/* 線（箱より先に描く） */}
+      <line x1={cx(1)} y1={rB} x2={cx(1)} y2={rC} {...solid} />
+      <line x1={FM_COL[0] + FM_W} y1={midB} x2={FM_COL[1]} y2={midB} {...solid} />
+      <line x1={cx(2) - 20} y1={rB} x2={FM_COL[1] + FM_W - 14} y2={rC} {...solid} />
+      <line x1={FM_COL[0] + FM_W} y1={midC} x2={FM_COL[1]} y2={midC} {...solid} />
+      <line x1={FM_COL[1] + FM_W} y1={midC} x2={FM_COL[2]} y2={midC} {...solid} />
+      <line x1={cx(1)} y1={rC + FM_H} x2={cx(1)} y2={FM_ROW[2]} {...dashed} />
+      <path d={`M${cx(2)} ${FM_ROW[2]}V${rC + FM_H}M${cx(2)} ${jy}H${FM_COL[1] + FM_W - 14}V${rC + FM_H}`} {...dotted} />
+      {/* 結ぶ項目 */}
+      <FmPill x={cx(1)} y={(rB + rC) / 2} text="入院" />
+      <FmPill x={gap(0)} y={midB} text="退院日" />
+      <FmPill x={(cx(2) - 20 + FM_COL[1] + FM_W - 14) / 2} y={(rB + rC) / 2} text="入院・月" />
+      <FmPill x={gap(0)} y={midC} text="入院・日" />
+      <FmPill x={gap(1)} y={midC} text="入院・日" />
+      <FmPill x={cx(1)} y={(rC + FM_H + FM_ROW[2]) / 2 + 6} text="患者" />
+      <FmPill x={cx(2)} y={(jy + FM_ROW[2]) / 2 + 2} text="病棟" />
+      {/* 箱 */}
+      {FM_NODES.map((n) => {
+        const x = FM_COL[n.col]
+        const y = FM_ROW[n.row]
+        const hub = n.id === 'yoshiki1' || n.id === 'ef-nyuin'
+        const box = (
+          <g>
+            <rect x={x} y={y} width={FM_W} height={FM_H} rx={6} fill={fill(n.tone)} stroke={stroke(n.tone)} strokeWidth={hub ? 2.4 : 1.4} />
+            <Tx x={x + FM_W / 2} y={y + 17} size={11.5} weight={700} color={ink(n.tone)}>
+              {n.title}
+            </Tx>
+            <Tx x={x + FM_W / 2} y={y + 33} size={9} color={MUTED}>
+              {n.sub[0]}
+            </Tx>
+            <Tx x={x + FM_W / 2} y={y + 45} size={9} color={MUTED}>
+              {n.sub[1]}
+            </Tx>
+          </g>
+        )
+        return linkTo ? (
+          <a key={n.id} href={linkTo(n.id)} aria-label={`${n.title}のカードを開く`}>
+            {box}
+          </a>
+        ) : (
+          <g key={n.id}>{box}</g>
+        )
+      })}
+    </Svg>
+  )
+}
