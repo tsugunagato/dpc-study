@@ -12,6 +12,7 @@ export type SourceId =
   | 'santeiTsuchi'
   | 'keisuKokuji'
   | 'sankaTsuchi'
+  | 'costSuikeiH18'
   | 'tensuR8'
   | 'dpcdb'
   | 'ndb'
@@ -49,6 +50,8 @@ export type Source = {
   url: string
   /** この資料をアプリのどこで使っているか */
   usedFor: string
+  /** 発行元。省略時は厚生労働省 */
+  publisher?: string
 }
 
 /** 本文ブロック。テキスト中の **太字** だけ解釈する */

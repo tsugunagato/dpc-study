@@ -15,7 +15,7 @@ export function SourceList({ refs }: { refs: SourceRef[] }) {
           const s = getSource(ref.id)
           return (
             <li key={i}>
-              「{s.title}」（厚生労働省）
+              「{s.title}」（{s.publisher ?? '厚生労働省'}）
               {s.edition && <span className="text-muted-foreground">［{s.edition}］</span>}
               {ref.page && <span className="text-muted-foreground"> {ref.page}</span>}
               <a

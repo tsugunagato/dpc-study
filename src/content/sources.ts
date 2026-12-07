@@ -72,6 +72,14 @@ export const sources: Source[] = [
     usedFor: 'DPC対象病院の基準',
   },
   {
+    id: 'costSuikeiH18',
+    title: '診断群分類を活用した医療サービスのコスト推計に関する研究',
+    edition: '平成18年度 厚生労働科学研究費補助金 総括・分担研究報告書（研究代表者 松田晋哉）',
+    url: 'https://mhlw-grants.niph.go.jp/project/12183',
+    usedFor: '昔の様式2（病院の種類）',
+    publisher: '厚生労働科学研究成果データベース',
+  },
+  {
     id: 'tensuR8',
     title: '診断群分類（DPC）電子点数表',
     edition: '令和８年度版（令和８年11月13日更新の正式版）',

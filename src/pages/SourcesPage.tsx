@@ -8,7 +8,7 @@ export function SourcesPage() {
     <>
       <PageHeader
         title="出典リンク集"
-        lead={`本アプリで使っている厚生労働省の資料です（${CHECKED_AT}に確認）。制度やコードの正確な内容は、必ずこちらの元資料で確認してください。`}
+        lead={`本アプリで使っている厚生労働省の資料です（${CHECKED_AT}に確認）。制度の歴史の一部は、厚生労働科学研究の報告書も参照しています。制度やコードの正確な内容は、必ずこちらの元資料で確認してください。`}
         back={{ to: '/search', label: '調べる' }}
       />
       <ul className="grid gap-3">
@@ -18,6 +18,7 @@ export function SourcesPage() {
               <CardHeader className="px-4">
                 <CardTitle className="text-[15px] leading-6">{s.title}</CardTitle>
                 {s.edition && <p className="text-xs text-muted-foreground">{s.edition}</p>}
+                {s.publisher && <p className="text-xs text-muted-foreground">{s.publisher}</p>}
               </CardHeader>
               <CardContent className="space-y-1.5 px-4 text-[13px] leading-5">
                 <p>
