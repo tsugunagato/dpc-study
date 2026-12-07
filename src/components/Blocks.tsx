@@ -152,7 +152,8 @@ function BlockView({ block, onNote }: { block: Block; onNote?: () => void }) {
                     <th
                       key={i}
                       className={
-                        'min-w-[4.5em] border-b px-3 py-2.5 text-left text-[12px] font-semibold ' +
+                        'min-w-[4.5em] border-b px-3 py-2.5 text-[12px] font-semibold ' +
+                        (block.align?.[i] === 'center' ? 'text-center ' : block.align?.[i] === 'right' ? 'text-right ' : 'text-left ') +
                         (h.length <= 4 ? 'whitespace-nowrap ' : '') +
                         (i === 0 ? 'sticky left-0 z-[1] bg-muted' : '')
                       }
@@ -171,7 +172,11 @@ function BlockView({ block, onNote }: { block: Block; onNote?: () => void }) {
                         className={
                           'min-w-[4.5em] px-3 py-2.5 align-top ' +
                           (c === 0 ? 'sticky left-0 z-[1] bg-card ' : '') +
-                          (/^[\d,.]+$/.test(cell) ? 'text-right tabular-nums ' : '') +
+                          (block.align?.[c]
+                            ? `text-${block.align[c]} `
+                            : /^[\d,.]+$/.test(cell)
+                              ? 'text-right tabular-nums '
+                              : '') +
                           // 短いセル（「10％未満」など）は折り返さず、長いセルの列に幅を譲る
                           (cell.replaceAll('**', '').length <= 7 ? 'whitespace-nowrap' : '')
                         }

@@ -56,7 +56,7 @@ export type Block =
   | { type: 'p'; text: string }
   | { type: 'ul'; items: string[] }
   | { type: 'ol'; items: string[] }
-  | { type: 'table'; caption?: string; head: string[]; rows: string[][]; note?: string }
+  | { type: 'table'; caption?: string; head: string[]; rows: string[][]; note?: string; align?: ('left' | 'center' | 'right')[] }
   | { type: 'note'; title?: string; text: string }
   | { type: 'formula'; text: string }
   | { type: 'code'; text: string; caption?: string }

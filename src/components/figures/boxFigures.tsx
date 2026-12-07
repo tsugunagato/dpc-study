@@ -380,7 +380,6 @@ export function TensuPartsFigure() {
             <ul className="space-y-1">
               {c.parts.map(([no, name, st, sub]) => {
                 const tone: Tone = st === 'none' ? 2 : 1
-                const example = c.chapter.startsWith('第2章') && no === '第3部'
                 return (
                   <li
                     key={no}
@@ -389,8 +388,6 @@ export function TensuPartsFigure() {
                       background: st === 'part' ? 'var(--card)' : fill(tone),
                       borderColor: stroke(tone),
                       borderStyle: st === 'part' ? 'dashed' : 'solid',
-                      outline: example ? '2.5px solid var(--foreground)' : undefined,
-                      outlineOffset: example ? 2 : undefined,
                     }}
                   >
                     <div className="flex items-baseline gap-2">
@@ -401,9 +398,6 @@ export function TensuPartsFigure() {
                       </span>
                     </div>
                     {sub && <p className="pl-[calc(3.6em+0.5rem)] text-[11.5px] text-muted-foreground">{st === 'part' ? `包括されるのは ${sub}` : sub}</p>}
-                    {example && (
-                      <p className="pl-[calc(3.6em+0.5rem)] text-[11.5px] font-bold">↑ 本文の例「第2章第3部＝検査」</p>
-                    )}
                   </li>
                 )
               })}
