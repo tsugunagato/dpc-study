@@ -1,6 +1,9 @@
 import { useHashPath } from '@/lib/router'
-import { Monitor, Moon, Sun } from 'lucide-react'
+import { Monitor, Moon, Sparkles, Sun } from 'lucide-react'
 import { themeLabel, useTheme } from '@/lib/theme'
+import { useDopa } from '@/lib/dopa'
+import { cn } from '@/lib/utils'
+import { DopaLayer } from '@/components/DopaLayer'
 import { BottomNav } from '@/components/BottomNav'
 import { AppFooter } from '@/components/AppFooter'
 import { LearnIndex } from '@/pages/LearnIndex'
@@ -46,6 +49,7 @@ function route(path: string) {
 export default function App() {
   const path = useHashPath()
   const { theme, next, cycle } = useTheme()
+  const dopa = useDopa()
   const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor
   const tabPath = path.startsWith('/cards') ? '/quiz' : path.startsWith('/notes') ? '/learn' : path
   return (
@@ -58,6 +62,18 @@ export default function App() {
             <span className="text-[11px] text-muted-foreground">カルテ - 病院データ帳</span>
           </a>
           <span className="ml-auto rounded-full border px-2 py-0.5 text-[10px] text-muted-foreground">非公式</span>
+          <button
+            type="button"
+            onClick={dopa.toggle}
+            aria-label={`ドパガキモード：${dopa.on ? 'オン（押すとオフ）' : 'オフ（押すとオン）'}`}
+            title={`ドパガキモード：${dopa.on ? 'オン' : 'オフ'}`}
+            className={cn(
+              'flex size-8 items-center justify-center rounded-md hover:bg-muted',
+              dopa.on ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            <Sparkles className={cn('size-[18px]', dopa.on && 'fill-primary/20')} aria-hidden />
+          </button>
           <button
             type="button"
             onClick={cycle}
@@ -75,6 +91,7 @@ export default function App() {
           <AppFooter />
         </main>
       </NoteCaptureProvider>
+      {dopa.on && <DopaLayer path={path} />}
       <BottomNav path={tabPath} />
     </div>
   )

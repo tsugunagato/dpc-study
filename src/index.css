@@ -49,6 +49,10 @@
   --fig-c2s: #fff7ed;
   --fig-ct1: #6d28d9;
   --fig-ct2: #9a3412;
+  /* ドパガキモード（src/components/DopaLayer.tsx）。読んだ段落の薄い色と、ボーナスの金色（文字は背景に対して 4.5:1 以上） */
+  --dopa-tint: oklch(0.51 0.09 186 / 0.12);
+  --dopa-gold: #a16207;
+  --dopa-gold-soft: rgb(234 179 8 / 0.16);
 }
 
 /* ダークの配色。html に .dark が付いたときに効く（端末の設定か、手動の切り替えで付く。src/lib/theme.ts） */
@@ -91,6 +95,9 @@
   --fig-c2s: #3a2416;
   --fig-ct1: #c4b5fd;
   --fig-ct2: #fdba74;
+  --dopa-tint: oklch(0.72 0.11 182 / 0.14);
+  --dopa-gold: #f2cc60;
+  --dopa-gold-soft: rgb(242 204 96 / 0.14);
 }
 
 @theme inline {
@@ -137,4 +144,27 @@
 /* わからないメモを付けた文字列（CSS Custom Highlight API） */
 ::highlight(dpc-note) {
   background-color: color-mix(in oklab, var(--fig-l3) 24%, transparent);
+}
+
+/* ドパガキモード。点滅・揺れ・色の切り替えはせず、ゆっくり浮かぶ・落ちる・現れて消えるだけにする */
+@keyframes dopa-float {
+  0% { opacity: 0; transform: translateY(4px); }
+  20%, 70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-30px); }
+}
+@keyframes dopa-toast {
+  0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+  10%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes dopa-fall {
+  0% { opacity: 0; transform: translateY(-5vh) rotate(0deg); }
+  10%, 80% { opacity: 0.7; }
+  100% { opacity: 0; transform: translateY(85vh) rotate(160deg); }
+}
+.dopa-float { animation: dopa-float 1.3s ease-out both; }
+.dopa-toast { animation: dopa-toast 2.6s ease-out both; }
+.dopa-fall { animation: dopa-fall 4.5s linear both; }
+@media (prefers-reduced-motion: reduce) {
+  .dopa-toast { animation: none; }
 }
