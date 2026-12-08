@@ -53,6 +53,10 @@
   --dopa-tint: oklch(0.51 0.09 186 / 0.12);
   --dopa-gold: #a16207;
   --dopa-gold-soft: rgb(234 179 8 / 0.16);
+  /* ボーナスの画面の縁と光の筋、祝いのカードの後ろの光線 */
+  --dopa-glow: rgb(234 179 8 / 0.38);
+  --dopa-shine: rgb(234 179 8 / 0.3);
+  --dopa-ray: rgb(234 179 8 / 0.32);
 }
 
 /* ダークの配色。html に .dark が付いたときに効く（端末の設定か、手動の切り替えで付く。src/lib/theme.ts） */
@@ -98,6 +102,9 @@
   --dopa-tint: oklch(0.72 0.11 182 / 0.14);
   --dopa-gold: #f2cc60;
   --dopa-gold-soft: rgb(242 204 96 / 0.14);
+  --dopa-glow: rgb(242 204 96 / 0.3);
+  --dopa-shine: rgb(242 204 96 / 0.22);
+  --dopa-ray: rgb(242 204 96 / 0.2);
 }
 
 @theme inline {
@@ -146,25 +153,55 @@
   background-color: color-mix(in oklab, var(--fig-l3) 24%, transparent);
 }
 
-/* ドパガキモード。点滅・揺れ・色の切り替えはせず、ゆっくり浮かぶ・落ちる・現れて消えるだけにする */
-@keyframes dopa-float {
-  0% { opacity: 0; transform: translateY(4px); }
-  20%, 70% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(-30px); }
-}
+/*
+ * ドパガキモード（src/components/DopaLayer.tsx と dopa-fx.ts）。どの動きも1回きり。
+ * 点滅・揺れ・全画面の光・色の繰り返しの切り替えはしない。光線の回転だけは続くが、16秒で1回転とゆっくり
+ */
 @keyframes dopa-toast {
-  0% { opacity: 0; transform: translateY(8px) scale(0.96); }
-  10%, 88% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateY(-4px); }
+  0% { opacity: 0; transform: translateX(28px) scale(0.85); }
+  7% { opacity: 1; transform: translateX(-3px) scale(1.05); }
+  12%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-6px); }
 }
-@keyframes dopa-fall {
-  0% { opacity: 0; transform: translateY(-5vh) rotate(0deg); }
-  10%, 80% { opacity: 0.7; }
-  100% { opacity: 0; transform: translateY(85vh) rotate(160deg); }
+@keyframes dopa-pop {
+  0% { opacity: 0; transform: scale(0.3); }
+  55% { opacity: 1; transform: scale(1.1); }
+  75% { transform: scale(0.96); }
+  100% { opacity: 1; transform: none; }
 }
-.dopa-float { animation: dopa-float 1.3s ease-out both; }
+@keyframes dopa-sweep {
+  to { transform: translateX(120%); }
+}
+@keyframes dopa-spin {
+  to { rotate: 360deg; }
+}
+@keyframes dopa-fade-in {
+  from { opacity: 0; }
+}
 .dopa-toast { animation: dopa-toast 2.6s ease-out both; }
-.dopa-fall { animation: dopa-fall 4.5s linear both; }
+.dopa-pop { animation: dopa-pop 0.55s ease-out both; }
+.dopa-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, var(--dopa-shine) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: dopa-sweep 0.8s 0.25s ease-out both;
+}
+.dopa-rays {
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--dopa-ray) 0deg 6deg, transparent 14deg 30deg);
+  mask: radial-gradient(closest-side, #000 20%, transparent 100%);
+  animation: dopa-spin 16s linear infinite, dopa-fade-in 0.6s ease-out both;
+}
+.dopa-title {
+  background: linear-gradient(90deg, var(--primary), var(--dopa-gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 @media (prefers-reduced-motion: reduce) {
-  .dopa-toast { animation: none; }
+  .dopa-toast, .dopa-pop { animation: none; }
+  .dopa-rays, .dopa-sweep::after { display: none; }
 }
