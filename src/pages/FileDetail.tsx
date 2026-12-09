@@ -1,5 +1,5 @@
 import { AlertTriangle, KeyRound, Target, Rows3, Building2, FileText } from 'lucide-react'
-import { getDataFile, joins } from '@/content/files'
+import { getDataFile, joins, loadColumns } from '@/content/files'
 import { PageHeader } from '@/components/PageHeader'
 import { SourceList } from '@/components/SourceList'
 import { RichText } from '@/components/RichText'
@@ -7,8 +7,8 @@ import { JoinDiagram } from '@/components/JoinDiagram'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { NotFound } from './NotFound'
-import type { ReactNode } from 'react'
-import type { Column } from '@/content/types'
+import { useEffect, useState, type ReactNode } from 'react'
+import type { Column, ColumnSet } from '@/content/types'
 
 function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
@@ -36,6 +36,10 @@ function List({ items }: { items: string[] }) {
 
 export function FileDetail({ id }: { id: string }) {
   const f = getDataFile(id)
+  const [cols, setCols] = useState<ColumnSet>()
+  useEffect(() => {
+    loadColumns().then((all) => setCols(all[id]))
+  }, [id])
   if (!f) return <NotFound />
   const related = joins.filter((j) => j.files.includes(f.id))
   return (
@@ -95,8 +99,8 @@ export function FileDetail({ id }: { id: string }) {
         <TabsContent value="columns" className="pt-3">
           <h2 className="mb-2 text-base font-bold">項目一覧（実施説明資料から転記）</h2>
           {f.columnsNote && <p className="mb-2 text-sm leading-6 text-muted-foreground">{f.columnsNote}</p>}
-          <ColumnTable rows={f.columns} />
-          {f.extra.map((t) => (
+          <ColumnTable rows={cols?.columns ?? []} />
+          {cols?.extra.map((t) => (
             <div key={t.title} className="mt-6">
               <h3 className="mb-2 text-[15px] font-bold">{t.title}</h3>
               <ColumnTable rows={t.rows} />

@@ -1,5 +1,4 @@
-import type { Column, DataFile, SourceRef } from './types'
-import columnData from './file-columns.json'
+import type { ColumnSet, DataFile, SourceRef } from './types'
 
 /**
  * データファイル図鑑。
@@ -7,14 +6,13 @@ import columnData from './file-columns.json'
  * 説明文・用途・落とし穴は作成者が資料をもとに書いたもの。
  */
 
-type ColumnSet = { columns: Column[]; extra: { title: string; rows: Column[] }[] }
-const cols = columnData as Record<string, ColumnSet>
-
-type FileText = Omit<DataFile, 'columns' | 'extra'>
+/** 項目一覧は図鑑のファイルのページでしか使わないので、最初の読み込みから外して別に読む */
+export const loadColumns = () =>
+  import('./file-columns.json').then((m) => m.default as Record<string, ColumnSet>)
 
 const spec = (page: string): SourceRef[] => [{ id: 'spec', page }]
 
-const texts: FileText[] = [
+export const dataFiles: DataFile[] = [
   {
     id: 'yoshiki1',
     name: '様式1（患者属性や病態等の情報）',
@@ -238,12 +236,6 @@ const texts: FileText[] = [
     sources: spec('10、160〜162ページ'),
   },
 ]
-
-export const dataFiles: DataFile[] = texts.map((t) => ({
-  ...t,
-  columns: cols[t.id]?.columns ?? [],
-  extra: cols[t.id]?.extra ?? [],
-}))
 
 export function getDataFile(id: string) {
   return dataFiles.find((f) => f.id === id)

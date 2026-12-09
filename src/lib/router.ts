@@ -22,7 +22,3 @@ export function useHashPath(): string {
 export function href(path: string): string {
   return `#${path}`
 }
-
-export function navigate(path: string) {
-  window.location.hash = path
-}

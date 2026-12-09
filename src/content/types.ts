@@ -108,6 +108,9 @@ export type Column = {
   meaning?: string
 }
 
+/** 項目一覧（仕様書から転記）と、コード一覧や統合前のファイルなど追加の表 */
+export type ColumnSet = { columns: Column[]; extra: { title: string; rows: Column[] }[] }
+
 export type DataFile = {
   id: string
   name: string
@@ -124,11 +127,7 @@ export type DataFile = {
   keys: string[]
   uses: string[]
   pitfalls: string[]
-  /** 項目一覧（仕様書から転記） */
-  columns: Column[]
   columnsNote?: string
-  /** コード一覧や統合前のファイルなど、追加の表 */
-  extra: { title: string; rows: Column[] }[]
   sources: SourceRef[]
 }
 

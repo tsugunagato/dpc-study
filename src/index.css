@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -152,6 +151,16 @@
 ::highlight(dpc-note) {
   background-color: color-mix(in oklab, var(--fig-l3) 24%, transparent);
 }
+
+/* わからないメモの記録ダイアログが開くときの動き（src/components/notes/NoteCapture.tsx） */
+@keyframes note-fade-in {
+  from { opacity: 0; }
+}
+@keyframes note-zoom-in {
+  from { opacity: 0; transform: scale(0.95); }
+}
+.note-fade-in { animation: note-fade-in 0.15s ease; }
+.note-zoom-in { animation: note-zoom-in 0.15s ease; }
 
 /*
  * ドパガキモード（src/components/DopaLayer.tsx と dopa-fx.ts）。どの動きも1回きり。

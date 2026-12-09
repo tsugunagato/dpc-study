@@ -154,10 +154,10 @@ function NoteSheet({
   return (
     <Dialog.Root open={!!target} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/35 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/35 note-fade-in" />
         {/* キーボードに隠れないよう、画面の上寄りに出す */}
         <Dialog.Content
-          className="fixed inset-x-3 top-[6dvh] z-50 mx-auto max-h-[88dvh] max-w-lg overflow-y-auto rounded-xl border bg-card p-4 shadow-xl data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="fixed inset-x-3 top-[6dvh] z-50 mx-auto max-h-[88dvh] max-w-lg overflow-y-auto rounded-xl border bg-card p-4 shadow-xl note-zoom-in"
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
           <Dialog.Title className="text-[17px] font-bold">わからないところを記録</Dialog.Title>
