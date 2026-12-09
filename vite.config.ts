@@ -47,6 +47,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // 登録を自前にするとプラグインが付けなくなるので、明示する（新しい版がすぐ開いているページを受け持つ）
+        clientsClaim: true,
+        skipWaiting: true,
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         // 公開集計の JSON は大きいので事前キャッシュせず、開いたときにキャッシュする
         runtimeCaching: [
