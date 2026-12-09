@@ -1,7 +1,6 @@
 import path from 'node:path'
 import { execSync } from 'node:child_process'
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -21,8 +20,9 @@ function commit() {
 export default defineConfig({
   base,
   define: { __APP_COMMIT__: JSON.stringify(commit()) },
+  // Radix と lucide の "use client" はブラウザ向けの束では意味がないので、警告を出さない
+  build: { rolldownOptions: { checks: { moduleLevelDirective: false } } },
   plugins: [
-    react(),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -60,6 +60,13 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    alias: { '@': path.resolve(import.meta.dirname, './src') },
+    // React の代わりに Preact（preact/compat）で動かし、配信する JS を小さくする
+    alias: [
+      { find: '@', replacement: path.resolve(import.meta.dirname, './src') },
+      { find: /^react(-dom)?$/, replacement: 'preact/compat' },
+      { find: /^react-dom\/client$/, replacement: 'preact/compat/client' },
+      { find: /^react\/jsx-runtime$/, replacement: 'preact/compat/jsx-runtime' },
+      { find: /^react\/jsx-dev-runtime$/, replacement: 'preact/compat/jsx-dev-runtime' },
+    ],
   },
 })

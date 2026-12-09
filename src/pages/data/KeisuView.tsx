@@ -1,4 +1,5 @@
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useDeferredValue } from '@/lib/deferred'
 import { Search } from 'lucide-react'
 import { useDataset, type TableDataset } from '@/lib/dataset'
 import { Input } from '@/components/ui/input'

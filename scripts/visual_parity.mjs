@@ -80,7 +80,8 @@ const CAPTURE = `(() => {
   const walk = (el, key) => {
     const cs = getComputedStyle(el)
     let style = ''
-    for (let i = 0; i < cs.length; i++) style += cs[i] + ':' + cs.getPropertyValue(cs[i]) + ';'
+    // --で始まる変数は、実際に効くスタイル（color など）の値として比べれば足りるので除く
+    for (let i = 0; i < cs.length; i++) if (!cs[i].startsWith('--')) style += cs[i] + ':' + cs.getPropertyValue(cs[i]) + ';'
     const r = el.getBoundingClientRect()
     const text = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim()
     out[key] = { rect: [r.x, r.y + scrollY, r.width, r.height].map((v) => Math.round(v * 2) / 2).join(','), style, text }
@@ -98,12 +99,14 @@ const CAPTURE = `(() => {
 // 文字が増えなくなり、読み込み中の表示と、色や位置の切り替えの途中の動きが消えるまで待つ
 const SETTLED = `new Promise((resolve) => {
   let last = -1, same = 0
+  const until = Date.now() + 5000
   const tick = () => {
     const n = document.body.innerText.length
     const moving = document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)
     same = n === last && !moving && !document.querySelector('.animate-spin') ? same + 1 : 0
     last = n
     if (same >= 3) resolve(true)
+    else if (Date.now() > until) resolve(document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.animationName ?? a.transitionProperty ?? '?').join(','))
     else setTimeout(tick, 150)
   }
   tick()
@@ -124,7 +127,8 @@ async function capture(tab, base, state, scheme) {
   await sleep(400)
   await tab.evaluate(`location.reload()`)
   await sleep(400)
-  await tab.evaluate(SETTLED)
+  const settled = await tab.evaluate(SETTLED)
+  if (settled !== true) console.log(`  （待ちきれず：${state.path} ${settled}）`)
   for (const sel of state.click ?? []) {
     await tab.evaluate(`document.querySelector(${JSON.stringify(sel)})?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' })), document.querySelector(${JSON.stringify(sel)})?.click()`)
     await tab.evaluate(SETTLED)

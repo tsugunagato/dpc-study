@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { useStoredState } from './storage'
 
 /** 外観。system＝端末の設定に合わせる */
@@ -21,7 +21,8 @@ function apply(theme: Theme) {
 
 export function useTheme() {
   const [theme, setTheme] = useStoredState<Theme>('theme', 'system')
-  useEffect(() => {
+  // 描画前に .dark を切り替え、ボタンの表示と配色が1フレームずれないようにする
+  useLayoutEffect(() => {
     apply(theme)
     if (theme !== 'system') return
     // 端末に合わせるときは、端末側の切り替えにも追従する

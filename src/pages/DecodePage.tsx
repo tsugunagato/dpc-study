@@ -1,4 +1,5 @@
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useDeferredValue } from '@/lib/deferred'
 import { Search, X } from 'lucide-react'
 import { useDataset, fmtInt, type DatasetMeta } from '@/lib/dataset'
 import { PageHeader } from '@/components/PageHeader'
@@ -218,7 +219,7 @@ export function DecodePage() {
           enterKeyHint="search"
           autoCapitalize="off"
           autoCorrect="off"
-          spellCheck={false}
+          spellCheck="false"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="例：050130xx9900x0、040080、心不全"
