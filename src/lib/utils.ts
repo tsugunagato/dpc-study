@@ -1,6 +1,2 @@
-import { clsx, type ClassValue } from 'clsx'
-import { twMerge } from 'tailwind-merge'
-
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
-}
+// クラス名を条件つきでつなぐ。同じ性質のクラスを重ねないように書く（上書きは呼び出し側で ! を付ける）
+export { clsx as cn } from 'clsx'

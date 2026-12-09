@@ -131,7 +131,7 @@ function Decoded({ code, t }: { code: string; t: Tensu }) {
                   {p.from + 1 === p.to ? p.to : `${p.from + 1}〜${p.to}`}桁
                 </span>
                 <span className="text-[13px] font-semibold">{p.label}</span>
-                <Badge variant="outline" className="ml-auto text-[10px] font-normal">
+                <Badge variant="outline" className="ml-auto text-[10px] font-normal whitespace-nowrap">
                   {p.layer}
                 </Badge>
               </div>

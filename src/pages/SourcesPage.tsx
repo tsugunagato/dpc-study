@@ -16,7 +16,7 @@ export function SourcesPage() {
           <li key={s.id}>
             <Card className="gap-2 py-4">
               <CardHeader className="px-4">
-                <CardTitle className="text-[15px] leading-6">{s.title}</CardTitle>
+                <CardTitle className="text-[15px] leading-6!">{s.title}</CardTitle>
                 {s.edition && <p className="text-xs text-muted-foreground">{s.edition}</p>}
                 {s.publisher && <p className="text-xs text-muted-foreground">{s.publisher}</p>}
               </CardHeader>

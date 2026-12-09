@@ -412,8 +412,8 @@ function ToastCard({ toast: t }: { toast: Toast }) {
     <div
       role="status"
       className={cn(
-        'dopa-toast relative max-w-[240px] overflow-hidden rounded-xl border bg-card px-3 py-2 shadow-md',
-        gold && 'dopa-sweep border-2 border-[var(--dopa-gold)] shadow-[0_0_16px_var(--dopa-glow)]',
+        'dopa-toast relative max-w-[240px] overflow-hidden rounded-xl bg-card px-3 py-2',
+        gold ? 'dopa-sweep border-2 border-[var(--dopa-gold)] shadow-[0_0_16px_var(--dopa-glow)]' : 'border shadow-md',
       )}
       style={{ animationDuration: `${t.ms}ms` }}
     >

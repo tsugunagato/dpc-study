@@ -68,7 +68,7 @@ export function FileDetail({ id }: { id: string }) {
         <Fact icon={<KeyRound className="size-4" />} label="主なキー項目（行を見分けたり、ほかのファイルと結んだりするときに使う項目）">
           <div className="flex flex-wrap gap-1.5 pt-0.5">
             {f.keys.map((k) => (
-              <Badge key={k} variant="outline" className="h-auto font-normal whitespace-normal">
+              <Badge key={k} variant="outline" className="h-auto text-xs font-normal whitespace-normal">
                 {k}
               </Badge>
             ))}
@@ -78,9 +78,9 @@ export function FileDetail({ id }: { id: string }) {
 
       <Tabs defaultValue="uses" className="mt-6">
         <TabsList className="w-full">
-          <TabsTrigger value="uses">用途</TabsTrigger>
-          <TabsTrigger value="pitfalls">落とし穴</TabsTrigger>
-          <TabsTrigger value="columns">項目一覧</TabsTrigger>
+          <TabsTrigger value="uses" className="px-2 text-sm">用途</TabsTrigger>
+          <TabsTrigger value="pitfalls" className="px-2 text-sm">落とし穴</TabsTrigger>
+          <TabsTrigger value="columns" className="px-2 text-sm">項目一覧</TabsTrigger>
         </TabsList>
         <TabsContent value="uses" className="pt-3">
           <h2 className="mb-2 flex items-center gap-1.5 text-base font-bold">

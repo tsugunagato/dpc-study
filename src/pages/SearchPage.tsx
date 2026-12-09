@@ -71,7 +71,7 @@ export function SearchPage() {
                 出典リンク集
                 <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
               </CardTitle>
-              <CardDescription className="text-xs">元資料の一覧</CardDescription>
+              <CardDescription className="text-xs!">元資料の一覧</CardDescription>
             </CardHeader>
           </Card>
         </a>
@@ -83,7 +83,7 @@ export function SearchPage() {
                 DPCコード解読
                 <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
               </CardTitle>
-              <CardDescription className="text-xs">14桁を桁ごとに読む</CardDescription>
+              <CardDescription className="text-xs!">14桁を桁ごとに読む</CardDescription>
             </CardHeader>
           </Card>
         </a>
@@ -139,7 +139,7 @@ export function SearchPage() {
             <dt className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <span className="font-semibold">{t.term}</span>
               <span className="text-xs text-muted-foreground">{t.reading}</span>
-              <Badge variant="secondary" className="ml-auto text-[11px]">
+              <Badge variant="secondary" className="ml-auto text-[11px] font-medium whitespace-nowrap">
                 {t.category}
               </Badge>
             </dt>

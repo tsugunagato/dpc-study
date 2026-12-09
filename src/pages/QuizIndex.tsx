@@ -49,7 +49,7 @@ export function QuizIndex() {
         })}
       </ul>
       <a href={href('/cards')} className="mt-4 block">
-        <Card className="gap-1 border-primary/30 bg-primary/5 py-3 transition-colors hover:bg-primary/10">
+        <Card className="gap-1 border-primary/30 bg-primary/5! py-3 transition-colors hover:bg-primary/10!">
           <CardHeader className="px-4">
             <CardTitle className="flex items-center justify-between text-[15px]">
               <span className="inline-flex items-center gap-2">

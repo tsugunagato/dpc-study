@@ -117,7 +117,7 @@ function BlockView({ block, onNote }: { block: Block; onNote?: () => void }) {
       )
     case 'note':
       return (
-        <Alert className="border-0 bg-muted">
+        <Alert className="bg-muted">
           <Info className="text-muted-foreground" />
           {block.title && <AlertTitle>{block.title}</AlertTitle>}
           <AlertDescription className="text-[15px] leading-7 text-foreground/85">

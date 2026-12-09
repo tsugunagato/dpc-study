@@ -43,7 +43,7 @@ export function LearnIndex() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-medium text-primary">第{i + 1}章</span>
                       {total > 0 && (
-                        <Badge variant={done === total ? 'default' : 'secondary'} className="tabular-nums">
+                        <Badge variant={done === total ? 'default' : 'secondary'} className="text-xs font-medium whitespace-nowrap tabular-nums">
                           クイズ {done}/{total}
                         </Badge>
                       )}
@@ -63,7 +63,7 @@ export function LearnIndex() {
         })}
         <li>
           <a href={href('/files')} className="block">
-            <Card className="gap-2 border-primary/30 bg-primary/5 py-4 transition-colors hover:bg-primary/10">
+            <Card className="gap-2 border-primary/30 bg-primary/5! py-4 transition-colors hover:bg-primary/10!">
               <CardHeader className="px-4">
                 <span className="text-xs font-medium text-primary">付録</span>
                 <CardTitle className="flex items-center justify-between text-base">

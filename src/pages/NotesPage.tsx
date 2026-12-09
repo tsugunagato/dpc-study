@@ -80,7 +80,7 @@ export function NotesPage() {
         <div className="flex gap-2">
           <Button
             size="lg"
-            className="flex-1"
+            className="flex-1!"
             disabled={notes.length === 0 && misses.length === 0 && wrongQuiz.length === 0}
             onClick={async () => {
               if (await copyText(text())) afterSend('copied')

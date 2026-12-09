@@ -22,7 +22,7 @@ export function FilesIndex() {
               <Card className="gap-1 py-4 transition-colors hover:bg-accent/40">
                 <CardHeader className="px-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary">{f.short}</Badge>
+                    <Badge variant="secondary" className="text-xs font-medium whitespace-nowrap">{f.short}</Badge>
                     {f.filename && (
                       <code className="font-mono text-xs text-muted-foreground">{f.filename}</code>
                     )}

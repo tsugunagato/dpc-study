@@ -112,11 +112,11 @@ export function QuizRun({ chapter }: { chapter: string }) {
                 onClick={() => choose(i)}
                 disabled={answered}
                 className={cn(
-                  'flex w-full items-start gap-3 rounded-xl border bg-card px-4 py-3 text-left text-[15px] leading-6 transition-colors',
-                  !answered && 'hover:bg-accent active:bg-accent',
+                  'flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-left text-[15px] leading-6 transition-colors',
+                  !answered && 'bg-card hover:bg-accent active:bg-accent',
                   answered && isAnswer && 'border-success bg-success/10',
                   answered && isPicked && !isAnswer && 'border-destructive bg-destructive/10',
-                  answered && !isAnswer && !isPicked && 'opacity-60',
+                  answered && !isAnswer && !isPicked && 'bg-card opacity-60',
                 )}
               >
                 <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold">

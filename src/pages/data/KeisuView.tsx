@@ -103,8 +103,8 @@ export function KeisuView() {
           return (
             <li key={String(r[1])} className="rounded-xl border bg-card p-3">
               <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                <Badge variant="secondary">{r[2]}</Badge>
-                <Badge variant="outline" className="font-normal">
+                <Badge variant="secondary" className="text-xs font-medium whitespace-nowrap">{r[2]}</Badge>
+                <Badge variant="outline" className="text-xs font-normal whitespace-nowrap">
                   {groupName[String(r[0])]}
                 </Badge>
                 <span className="ml-auto font-mono text-[11px] text-muted-foreground">{r[1]}</span>

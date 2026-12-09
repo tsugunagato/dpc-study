@@ -64,8 +64,8 @@ export function FacilityView() {
         {results.slice(0, LIMIT).map((r) => (
           <li key={String(r[0])} className="rounded-xl border bg-card p-3">
             <div className="mb-1 flex flex-wrap items-center gap-1.5">
-              <Badge variant="secondary">{r[c('都道府県')]}</Badge>
-              <Badge variant="outline" className="font-normal">
+              <Badge variant="secondary" className="text-xs font-medium whitespace-nowrap">{r[c('都道府県')]}</Badge>
+              <Badge variant="outline" className="text-xs font-normal whitespace-nowrap">
                 {r[c('病院類型')]}
               </Badge>
             </div>

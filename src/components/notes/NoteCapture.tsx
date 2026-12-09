@@ -205,7 +205,7 @@ function NoteSheet({
             メモはこの端末の中だけに保存されます。
           </p>
           <div className="mt-4 flex gap-2">
-            <Button className="flex-1" size="lg" disabled={!canSave} onClick={() => onSave(kind, memo.trim())}>
+            <Button className="flex-1!" size="lg" disabled={!canSave} onClick={() => onSave(kind, memo.trim())}>
               記録する
             </Button>
             <Dialog.Close asChild>

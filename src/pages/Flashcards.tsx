@@ -76,7 +76,7 @@ export function Flashcards() {
               flipped ? 'bg-card' : 'bg-primary/5',
             )}
           >
-            <Badge variant="secondary" className="mb-3">
+            <Badge variant="secondary" className="mb-3 text-xs font-medium whitespace-nowrap">
               {card.category}
             </Badge>
             {!flipped ? (
@@ -95,19 +95,19 @@ export function Flashcards() {
             )}
           </button>
           <div className="mt-3 flex items-center gap-2">
-            <Button variant="outline" size="icon" className="size-11" onClick={() => go(-1)} aria-label="前のカード">
+            <Button variant="outline" size="icon" className="size-11!" onClick={() => go(-1)} aria-label="前のカード">
               <ChevronLeft />
             </Button>
             <Button
               variant={known.includes(card.term) ? 'default' : 'secondary'}
-              className="h-11 flex-1"
+              className="h-11! flex-1!"
               onClick={() => toggle(card.term)}
               aria-pressed={known.includes(card.term)}
             >
               <Check aria-hidden />
               {known.includes(card.term) ? '覚えた' : '覚えたにする'}
             </Button>
-            <Button variant="outline" size="icon" className="size-11" onClick={() => go(1)} aria-label="次のカード">
+            <Button variant="outline" size="icon" className="size-11!" onClick={() => go(1)} aria-label="次のカード">
               <ChevronRight />
             </Button>
           </div>
