@@ -9,8 +9,6 @@
   --foreground: #1c1917;
   --card: #ffffff;
   --card-foreground: #1c1917;
-  --popover: oklch(1 0 0);
-  --popover-foreground: #1c1917;
   --primary: oklch(0.51 0.09 186);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.96 0.015 186);
@@ -65,8 +63,6 @@
   --foreground: #eeece8;
   --card: #23221f;
   --card-foreground: #eeece8;
-  --popover: #23221f;
-  --popover-foreground: #eeece8;
   --primary: oklch(0.72 0.11 182);
   --primary-foreground: oklch(0.18 0.03 190);
   --secondary: oklch(0.27 0.02 195);
@@ -115,8 +111,6 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);

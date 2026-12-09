@@ -1,6 +1,7 @@
 // 2つのビルドを、全画面・全要素の「計算後のスタイル・位置・文字」で比べる（軽量化などで見た目が変わっていないことの確認用。公開しない作業用）
 // 使い方: 比べる2つのビルドを別のポートで vite preview しておき、
 //         node scripts/visual_parity.mjs http://localhost:4174/dpc-study/ http://localhost:4173/dpc-study/
+//   PARITY_ONLY=/quiz のように渡すと、その文字を含む画面だけを比べる
 //   違いがなければ「差分なし」と出て終了コード0。違いがあれば、画面・要素・プロパティごとに出して終了コード1
 // 手元の Google Chrome をヘッドレスで起動し、DevTools プロトコルで操作する（scripts/shoot_figures.mjs と同じやり方）
 import { spawn } from 'node:child_process'
@@ -77,6 +78,7 @@ async function openTab() {
 // 画面の中で動かす関数。要素ごとに「位置・全スタイル・直下の文字」を文字列にする
 const CAPTURE = `(() => {
   const out = {}
+  const full = (window.__styles = {})
   const walk = (el, key) => {
     const cs = getComputedStyle(el)
     let style = ''
@@ -84,7 +86,10 @@ const CAPTURE = `(() => {
     for (let i = 0; i < cs.length; i++) if (!cs[i].startsWith('--')) style += cs[i] + ':' + cs.getPropertyValue(cs[i]) + ';'
     const r = el.getBoundingClientRect()
     const text = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim()
-    out[key] = { rect: [r.x, r.y + scrollY, r.width, r.height].map((v) => Math.round(v * 2) / 2).join(','), style, text }
+    let h = 0
+    for (let i = 0; i < style.length; i++) h = (Math.imul(h, 31) + style.charCodeAt(i)) | 0
+    full[key] = style
+    out[key] = { rect: [r.x, r.y + scrollY, r.width, r.height].map((v) => Math.round(v * 2) / 2).join(','), style: h, text }
     const seen = {}
     for (const c of el.children) {
       const t = c.tagName.toLowerCase()
@@ -113,6 +118,8 @@ const SETTLED = `new Promise((resolve) => {
 })`
 
 async function capture(tab, base, state, scheme) {
+  // 裏のタブでは描画や動きが止まるので、撮るタブを前に出す
+  await tab.send('Page.bringToFront')
   await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }] })
   await tab.send('Page.navigate', { url: base })
   await sleep(300)
@@ -131,6 +138,7 @@ async function capture(tab, base, state, scheme) {
   if (settled !== true) console.log(`  （待ちきれず：${state.path} ${settled}）`)
   for (const sel of state.click ?? []) {
     await tab.evaluate(`document.querySelector(${JSON.stringify(sel)})?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' })), document.querySelector(${JSON.stringify(sel)})?.click()`)
+    await sleep(600)
     await tab.evaluate(SETTLED)
   }
   await tab.evaluate(`(document.activeElement?.blur(), scrollTo(0, 0))`)
@@ -141,8 +149,10 @@ const [ta, tb] = [await openTab(), await openTab()]
 let diffs = 0
 for (const scheme of ['light', 'dark']) {
   for (const state of states) {
+    if (process.env.PARITY_ONLY && !`${state.path}${state.name ?? ''}`.includes(process.env.PARITY_ONLY)) continue
     const label = `${scheme} ${state.path}${state.name ? `（${state.name}）` : ''}`
-    const [ca, cb] = await Promise.all([capture(ta, A, state, scheme), capture(tb, B, state, scheme)])
+    const ca = await capture(ta, A, state, scheme)
+    const cb = await capture(tb, B, state, scheme)
     const lines = []
     for (const key of new Set([...Object.keys(ca), ...Object.keys(cb)])) {
       const a = ca[key], b = cb[key]
@@ -153,8 +163,10 @@ for (const scheme of ['light', 'dark']) {
       if (a.rect !== b.rect) lines.push(`  ${key}: 位置 ${a.rect} → ${b.rect}`)
       if (a.text !== b.text) lines.push(`  ${key}: 文字 ${JSON.stringify(a.text.slice(0, 60))} → ${JSON.stringify(b.text.slice(0, 60))}`)
       if (a.style !== b.style) {
-        const pa = Object.fromEntries(a.style.split(';').filter(Boolean).map((x) => [x.slice(0, x.indexOf(':')), x.slice(x.indexOf(':') + 1)]))
-        const pb = Object.fromEntries(b.style.split(';').filter(Boolean).map((x) => [x.slice(0, x.indexOf(':')), x.slice(x.indexOf(':') + 1)]))
+        const sa = await ta.evaluate(`window.__styles[${JSON.stringify(key)}]`)
+        const sb = await tb.evaluate(`window.__styles[${JSON.stringify(key)}]`)
+        const pa = Object.fromEntries(sa.split(';').filter(Boolean).map((x) => [x.slice(0, x.indexOf(':')), x.slice(x.indexOf(':') + 1)]))
+        const pb = Object.fromEntries(sb.split(';').filter(Boolean).map((x) => [x.slice(0, x.indexOf(':')), x.slice(x.indexOf(':') + 1)]))
         for (const p of new Set([...Object.keys(pa), ...Object.keys(pb)])) if (pa[p] !== pb[p]) lines.push(`  ${key}: ${p} ${pa[p]} → ${pb[p]}`)
       }
     }
