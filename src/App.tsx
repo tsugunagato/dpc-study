@@ -1,7 +1,7 @@
 import { useHashPath } from '@/lib/router'
 import { Monitor, Moon, Sparkles, Sun } from 'lucide-react'
 import { themeLabel, useTheme } from '@/lib/theme'
-import { useDopa } from '@/lib/dopa'
+import { isDopaPage, useDopa } from '@/lib/dopa'
 import { cn } from '@/lib/utils'
 import { DopaLayer } from '@/components/DopaLayer'
 import { BottomNav } from '@/components/BottomNav'
@@ -91,7 +91,7 @@ export default function App() {
           <AppFooter />
         </main>
       </NoteCaptureProvider>
-      {dopa.on && <DopaLayer path={path} />}
+      {dopa.on && isDopaPage(path) && <DopaLayer path={path} />}
       <BottomNav path={tabPath} />
     </div>
   )

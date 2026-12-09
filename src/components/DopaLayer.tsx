@@ -6,11 +6,11 @@ import { burst, confetti, edgeGlow, floater, orb, ring, stamp, type Pt } from '.
 
 /**
  * 読んだと数える要素。中に別の対象を含む要素（li の中の p を二重に数えないため）と、
- * 図の中のラベルは数えない
+ * 図の中のラベル、出典欄（data-dopa-skip）は数えない
  */
 const TARGETS = 'p, li, figcaption, [data-slot="alert-description"]'
 const counts = (el: Element) =>
-  !el.closest('nav, footer') &&
+  !el.closest('nav, footer, [data-dopa-skip]') &&
   !(el.tagName !== 'FIGCAPTION' && el.closest('figure')) &&
   !el.querySelector(TARGETS) &&
   !!el.textContent?.trim()

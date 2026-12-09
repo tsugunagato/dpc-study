@@ -1,4 +1,15 @@
+import { getChapter } from '@/content/chapters'
+import { getDataFile } from '@/content/files'
 import { useStoredState } from './storage'
+
+/** ドパガキモードを効かせるページ。章の本文と、図鑑のファイルの記事だけ */
+export function isDopaPage(path: string) {
+  const [, top, sub] = path.split('/')
+  if (!sub) return false
+  if (top === 'learn') return getChapter(sub) != null
+  if (top === 'files') return getDataFile(sub) != null
+  return false
+}
 
 /** ドパガキモード。本文を読み進めるほど経験値がたまり、読むこと自体が楽しくなるようにする */
 export function useDopa() {

@@ -6,7 +6,7 @@ import type { SourceRef } from '@/content/types'
 export function SourceList({ refs }: { refs: SourceRef[] }) {
   if (refs.length === 0) return null
   return (
-    <section aria-labelledby="sources-heading" className="mt-8 rounded-xl border bg-muted/40 p-4">
+    <section aria-labelledby="sources-heading" data-dopa-skip className="mt-8 rounded-xl border bg-muted/40 p-4">
       <h2 id="sources-heading" className="mb-2 text-sm font-semibold">
         出典
       </h2>
