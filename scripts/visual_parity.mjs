@@ -117,6 +117,16 @@ const SETTLED = `new Promise((resolve) => {
   tick()
 })`
 
+// 押す操作は、押す・離す・クリックの一連で送る（押した瞬間に切り替わる部品があるため）
+const PRESS = (sel) => `(() => {
+  const el = document.querySelector(${JSON.stringify(sel)})
+  if (!el) return false
+  const o = { bubbles: true, cancelable: true, button: 0, pointerType: 'mouse', isPrimary: true }
+  for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) el.dispatchEvent(new (t.startsWith('pointer') ? PointerEvent : MouseEvent)(t, o))
+  el.click()
+  return true
+})()`
+
 async function capture(tab, base, state, scheme) {
   // 裏のタブでは描画や動きが止まるので、撮るタブを前に出す
   await tab.send('Page.bringToFront')
@@ -137,11 +147,13 @@ async function capture(tab, base, state, scheme) {
   const settled = await tab.evaluate(SETTLED)
   if (settled !== true) console.log(`  （待ちきれず：${state.path} ${settled}）`)
   for (const sel of state.click ?? []) {
-    await tab.evaluate(`document.querySelector(${JSON.stringify(sel)})?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' })), document.querySelector(${JSON.stringify(sel)})?.click()`)
+    if (!(await tab.evaluate(PRESS(sel)))) console.log(`  （押す要素が見つからない：${sel}）`)
     await sleep(600)
     await tab.evaluate(SETTLED)
   }
   await tab.evaluate(`(document.activeElement?.blur(), scrollTo(0, 0))`)
+  // フォーカスを外すと縁取りが消える動きが始まるので、それも終わるまで待つ
+  await tab.evaluate(SETTLED)
   return tab.evaluate(CAPTURE)
 }
 
