@@ -36,7 +36,7 @@ const states = [
   { path: '/nowhere' },
 ]
 
-const port = 9334
+const port = Number(process.env.PARITY_PORT ?? 9334)
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'parity-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 

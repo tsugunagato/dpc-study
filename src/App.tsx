@@ -1,9 +1,9 @@
+import { lazy, Suspense } from 'react'
 import { useHashPath } from '@/lib/router'
 import { Monitor, Moon, Sparkles, Sun } from 'lucide-react'
 import { themeLabel, useTheme } from '@/lib/theme'
 import { isDopaPage, useDopa } from '@/lib/dopa'
 import { cn } from '@/lib/utils'
-import { DopaLayer } from '@/components/DopaLayer'
 import { BottomNav } from '@/components/BottomNav'
 import { AppFooter } from '@/components/AppFooter'
 import { LearnIndex } from '@/pages/LearnIndex'
@@ -21,6 +21,9 @@ import { Flashcards } from '@/pages/Flashcards'
 import { NotFound } from '@/pages/NotFound'
 import { NotesPage } from '@/pages/NotesPage'
 import { NoteCaptureProvider } from '@/components/notes/NoteCapture'
+
+// ドパガキモードの演出は、モードをオンにしたときだけ読み込む
+const DopaLayer = lazy(() => import('@/components/DopaLayer').then((m) => ({ default: m.DopaLayer })))
 
 function route(path: string) {
   const [, top, sub, sub2] = path.split('/')
@@ -91,7 +94,11 @@ export default function App() {
           <AppFooter />
         </main>
       </NoteCaptureProvider>
-      {dopa.on && isDopaPage(path) && <DopaLayer path={path} />}
+      {dopa.on && isDopaPage(path) && (
+        <Suspense fallback={null}>
+          <DopaLayer path={path} />
+        </Suspense>
+      )}
       <BottomNav path={tabPath} />
     </div>
   )
