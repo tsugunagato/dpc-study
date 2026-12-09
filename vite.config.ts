@@ -20,7 +20,7 @@ function commit() {
 export default defineConfig({
   base,
   define: { __APP_COMMIT__: JSON.stringify(commit()) },
-  // Radix と lucide の "use client" はブラウザ向けの束では意味がないので、警告を出さない
+  // lucide の "use client" はブラウザ向けの束では意味がないので、警告を出さない
   build: { rolldownOptions: { checks: { moduleLevelDirective: false } } },
   plugins: [
     tailwindcss(),
