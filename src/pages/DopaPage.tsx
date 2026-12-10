@@ -2,9 +2,10 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Crown, RotateCcw, Sparkles } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
-import { DopaRebirth } from '@/components/DopaRebirth'
+import { DopaRebirth, rebirthAudio } from '@/components/DopaRebirth'
 import { MAX_LEVEL, levelOf, titleTable, useDopaReborn, useDopaTerms, useDopaXp } from '@/lib/dopa'
 import { cn } from '@/lib/utils'
+import './DopaPage.css'
 
 const fmt = (n: number) => n.toLocaleString('ja-JP')
 /** 確認の欄が開いたら、キーボードの位置をそこへ移す（押したボタンが消えるため）。毎回の描画で呼ばれないよう、関数は外に置く */
@@ -19,7 +20,7 @@ export function DopaPage() {
   const table = titleTable(reborn)
   const toMax = Math.max(0, table[MAX_LEVEL - 1].min - xp)
   const [ask, setAsk] = useState<'rebirth' | 'reset' | null>(null)
-  const [effect, setEffect] = useState<{ title: string } | null>(null)
+  const [effect, setEffect] = useState<{ title: string; audio: AudioContext | null } | null>(null)
   const [notice, setNotice] = useState('')
   const statusRef = useRef<HTMLElement>(null)
 
@@ -161,7 +162,7 @@ export function DopaPage() {
               <Button
                 onClick={() => {
                   setAsk(null)
-                  setEffect({ title: lv.title })
+                  setEffect({ title: lv.title, audio: rebirthAudio() })
                 }}
                 className="bg-gradient-to-r from-[var(--dopa-reborn)] to-[var(--dopa-gold)] font-bold!"
               >
@@ -227,6 +228,7 @@ export function DopaPage() {
         <DopaRebirth
           from={{ level: MAX_LEVEL, title: effect.title }}
           to={{ level: 1, title: titleTable(true)[0].title }}
+          audio={effect.audio}
           onFlash={rebirth}
           onClose={() => {
             setEffect(null)

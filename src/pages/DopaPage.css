@@ -1,0 +1,165 @@
+/* 転生のページ（src/pages/DopaPage.tsx）だけで使う。ページと一緒に遅延読み込みし、全員が読む CSS を増やさない */
+
+/*
+ * 転生の演出（src/components/DopaRebirth.tsx）。パチンコの大当たりのように、暗転・カットイン・リール・虹・FEVER と畳みかける。
+ * 画面を黒と夜空の色で覆うので、ライト・ダークに関わらず同じ配色にする。
+ * 時刻は DopaRebirth.tsx の段取りから animation の遅れとして渡す。画面全体の光はそちらで数えて、1秒に3回を超えないようにしている。
+ * 動きを減らす設定のときは、ここのアニメーションを使わない
+ */
+.dopa-rebirth {
+  --rb-gold: #f2cc60;
+  --rb-violet: #a5b4fc;
+  --rb-rainbow: #ff3b3b, #ff9f1a, #fff23a, #3dff7a, #2ee6ff, #4d7cff, #d94dff;
+  color: #fff;
+  background: #000;
+}
+.rb-void { background: radial-gradient(ellipse at 50% 50%, #3a0008 0%, #120003 45%, #000 80%); }
+.rb-sky { background: radial-gradient(ellipse at 50% 28%, #6b1d8f 0%, #2a0750 38%, #0c0220 70%, #020008 100%); }
+.rb-rays {
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    rgb(255 59 59 / 0.5) 0deg 4deg, transparent 4deg 10deg,
+    rgb(255 242 58 / 0.5) 10deg 14deg, transparent 14deg 20deg,
+    rgb(61 255 122 / 0.45) 20deg 24deg, transparent 24deg 30deg,
+    rgb(46 230 255 / 0.45) 30deg 34deg, transparent 34deg 40deg,
+    rgb(217 77 255 / 0.5) 40deg 44deg, transparent 44deg 50deg
+  );
+  mask: radial-gradient(closest-side, #000 6%, transparent 100%);
+}
+/* リーチのあいだ、赤と金の光が回る背景 */
+.rb-reach {
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(255 20 40 / 0.55) 0deg 7deg, transparent 7deg 15deg, rgb(242 204 96 / 0.35) 15deg 18deg, transparent 18deg 30deg);
+  mask: radial-gradient(closest-side, #000 5%, transparent 90%);
+}
+.rb-core {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #fff8dc 22%, rgb(242 204 96 / 0.75) 42%, rgb(255 80 80 / 0.35) 62%, transparent 72%);
+}
+.rb-rainbow {
+  background: linear-gradient(90deg, var(--rb-rainbow));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* 筆で書いたような極太の文字。明朝を太く傾け、赤から金の塗りに黒い縁と赤い光をつける */
+.rb-brush {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  font-weight: 900;
+  font-style: normal;
+  line-height: 1;
+  background: linear-gradient(180deg, #fff6c8 0%, #ffd23a 30%, #ff6a00 62%, #d10000 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 2px #2a0000;
+}
+.rb-brush-glow { filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000) drop-shadow(0 0 16px #ff2a00); }
+/* 黄と黒の縞で挟んだ赤い帯。WARNING の文字が流れる */
+.rb-tape {
+  padding-block: 7px;
+  background: repeating-linear-gradient(-45deg, #111 0 12px, #ffd600 12px 24px);
+  box-shadow: 0 0 30px rgb(255 0 40 / 0.7);
+}
+.rb-tape > div { background: #d1001f; }
+.rb-cut {
+  background: linear-gradient(180deg, #000 0%, #2a0004 50%, #000 100%);
+  border-block: 6px solid var(--rb-gold);
+  box-shadow: 0 0 0 3px #d1001f, 0 0 60px rgb(255 30 30 / 0.8);
+}
+/* カットインの集中線（横に流れる破線） */
+.rb-speed {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 40px, rgb(255 255 255 / 0.3) 40px 150px, transparent 150px 230px),
+    radial-gradient(ellipse at 50% 50%, rgb(255 40 0 / 0.55), transparent 65%);
+  mask: repeating-linear-gradient(180deg, #000 0 2px, transparent 2px 11px);
+}
+.rb-reel {
+  border: 3px solid var(--rb-gold);
+  background: linear-gradient(180deg, #2a2a2a, #000 30%, #000 70%, #2a2a2a);
+  box-shadow: inset 0 0 18px #000, 0 0 16px rgb(242 204 96 / 0.55);
+}
+.rb-sym {
+  font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(180deg, #fff 10%, var(--rb-gold) 55%, #c07a10 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.rb-sym-7 { background-image: linear-gradient(180deg, #ffd0d0 5%, #ff2a2a 50%, #8a0000 100%); }
+.rb-frame {
+  border: 7px solid;
+  border-image: linear-gradient(135deg, var(--rb-rainbow), #ff3b3b) 1;
+  box-shadow: inset 0 0 40px rgb(255 255 255 / 0.25);
+}
+.rb-sweep { background: linear-gradient(105deg, transparent 25%, #ff3b3b 35%, #ff9f1a, #fff23a, #3dff7a, #2ee6ff, #4d7cff, #d94dff 65%, transparent 75%); }
+/* 「転生者」のうしろで回る虹の輪 */
+.rb-halo {
+  border-radius: 50%;
+  background: conic-gradient(var(--rb-rainbow), #ff3b3b);
+  mask: radial-gradient(closest-side, transparent 58%, #000 66%, #000 74%, transparent 100%);
+}
+
+@keyframes rb-slide { from { transform: translateX(var(--from)); } }
+@keyframes rb-run { to { transform: translateX(-50%); } }
+@keyframes rb-slam {
+  0% { opacity: 0; transform: translateX(var(--from)) skewX(-24deg); }
+  65% { opacity: 1; transform: translateX(calc(var(--from) * -0.05)) skewX(6deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes rb-slash-out { to { opacity: 0; transform: translateX(calc(var(--from) * -1)) skewX(-24deg); } }
+@keyframes rb-stamp {
+  0% { opacity: 0; transform: scale(2.8); }
+  60% { opacity: 1; transform: scale(0.92); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes rb-speed { to { transform: translateX(-230px); } }
+@keyframes rb-spin { to { transform: translateY(-50%); } }
+@keyframes rb-land {
+  0% { transform: translateY(-70%) scaleY(1.4); }
+  55% { transform: translateY(9%) scaleY(0.86); }
+  80% { transform: translateY(-3%) scaleY(1.04); }
+  100% { transform: none; }
+}
+@keyframes rb-pulse { to { transform: scale(1.12); } }
+@keyframes rb-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@keyframes rb-bolt {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  45% { opacity: 0.7; }
+  100% { opacity: 0; }
+}
+@keyframes rb-drop {
+  0% { transform: translateY(-110vh) rotate(-30deg); animation-timing-function: cubic-bezier(.5,0,1,.6); }
+  78% { transform: none; }
+  86% { transform: scale(1.18, 0.8); }
+  93% { transform: scale(0.95, 1.06); }
+  100% { transform: none; }
+}
+@keyframes rb-bob { to { transform: translateY(-5px) scale(1.04); } }
+@keyframes rb-core-in {
+  0% { opacity: 0; transform: scale(0); }
+  20% { opacity: 1; }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes rb-core-out {
+  to { opacity: 0; transform: scale(7); }
+}
+@keyframes rb-shatter {
+  to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.6); filter: blur(3px); }
+}
+@keyframes rb-reveal {
+  0% { opacity: 0; transform: scale(0.5); filter: blur(10px); }
+  60% { opacity: 1; transform: scale(1.15); filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+/* 転生後の称号の一覧。藍色から金色へ、うっすら色づける */
+.dopa-reborn-list {
+  border-color: color-mix(in oklab, var(--dopa-reborn) 35%, var(--border));
+  background: linear-gradient(165deg, color-mix(in oklab, var(--dopa-reborn) 9%, var(--card)), color-mix(in oklab, var(--dopa-gold) 7%, var(--card)));
+}
