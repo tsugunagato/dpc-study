@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BookMarked, Check, Star } from 'lucide-react'
-import { BONUS_RATE, BONUS_TIMES, levelOf, useDopaTerms, useDopaXp, xpFor } from '@/lib/dopa'
+import { BONUS_RATE, BONUS_TIMES, levelOf, useDopaReborn, useDopaTerms, useDopaXp, xpFor } from '@/lib/dopa'
+import { href } from '@/lib/router'
 import { cn } from '@/lib/utils'
 import { burst, confetti, edgeGlow, floater, orb, ring, stamp, type Pt } from './dopa-fx'
 
@@ -25,7 +26,7 @@ const COMBO_SHOW = 3
 
 type Toast = { id: number; kind: 'bonus' | 'term' | 'section'; title: string; sub?: string; ms: number }
 type Card =
-  | { id: number; kind: 'level'; level: number; title: string }
+  | { id: number; kind: 'level'; level: number; title: string; note?: string }
   | { id: number; kind: 'result'; sub?: string; stats: { label: string; value: number; total?: number }[] }
 type SectionCount = { total: number; read: number; chars: number; readChars: number }
 
@@ -46,16 +47,17 @@ const fired = new Set<number>()
 export function DopaLayer({ path }: { path: string }) {
   const [xp, setXp] = useDopaXp()
   const [terms, setTerms] = useDopaTerms()
+  const [reborn] = useDopaReborn()
   const [toasts, setToasts] = useState<Toast[]>([])
   const [cards, setCards] = useState<Card[]>([])
   const [bar, setBar] = useState<{ progress: number; ticks: number[] } | null>(null)
   const [brimFrom, setBrimFrom] = useState<number | null>(null)
-  const lv = levelOf(xp)
+  const lv = levelOf(xp, reborn)
   const [, top, sub] = path.split('/')
   const chapter = top === 'learn' ? sub : undefined
 
   const fxRef = useRef<HTMLDivElement>(null)
-  const hudRef = useRef<HTMLDivElement>(null)
+  const hudRef = useRef<HTMLAnchorElement>(null)
   const shineRef = useRef<HTMLSpanElement>(null)
   const numRef = useRef<HTMLSpanElement>(null)
   const comboRef = useRef<HTMLDivElement>(null)
@@ -311,17 +313,19 @@ export function DopaLayer({ path }: { path: string }) {
   }, [path, chapter, setXp, setTerms, pushToast, pushCard, hudHit])
 
   // レベルが上がったら祝う。少しのあいだ経験値のバーを満タンで見せてから次のレベルに移る
-  const prevIndex = useRef(lv.index)
+  // 転生やリセットで下がったときは祝わない
+  const prevLevel = useRef(lv.level)
   useEffect(() => {
-    const from = prevIndex.current
-    prevIndex.current = lv.index
-    if (lv.index <= from) return
-    pushCard({ id: uid(), kind: 'level', level: lv.index + 1, title: lv.title })
+    const from = prevLevel.current
+    prevLevel.current = lv.level
+    if (lv.level <= from) return
+    const note = lv.canRebirth ? '転生できるようになりました' : lv.goal ? '到達点にたどり着きました' : undefined
+    pushCard({ id: uid(), kind: 'level', level: lv.level, title: lv.title, note })
     navigator.vibrate?.(8)
     setBrimFrom(from)
     const t = window.setTimeout(() => setBrimFrom(null), 1200)
     return () => window.clearTimeout(t)
-  }, [lv.index, lv.title, pushCard])
+  }, [lv.level, lv.title, lv.canRebirth, lv.goal, pushCard])
 
   // XP の数字は React を通さずに書き換えて、毎フレームの再描画を避ける
   const shown = useRef(xp)
@@ -373,28 +377,51 @@ export function DopaLayer({ path }: { path: string }) {
             <span ref={comboNumRef} className="text-[17px] font-black tabular-nums" />
             <span className="ml-1 text-[10px] font-black tracking-wider">COMBO</span>
           </div>
-          <div ref={hudRef} className="w-[156px] rounded-2xl border bg-card/95 px-3 py-2 shadow-md">
+          {/* HUD だけは押せる。レベルと称号、転生のページへ */}
+          <a
+            ref={hudRef}
+            href={href('/dopa')}
+            aria-label={`ドパガキモード：${reborn ? '転生後 ' : ''}Lv.${lv.level} ${lv.title}${lv.canRebirth ? '、転生できます' : ''}（レベルと称号を見る）`}
+            className="pointer-events-auto block w-[156px] rounded-2xl border bg-card/95 px-3 py-2 shadow-md transition-colors hover:border-primary/50"
+          >
             <p className="flex items-baseline gap-1.5 leading-none">
-              <span className="text-[13px] font-black text-primary tabular-nums">Lv.{lv.index + 1}</span>
+              <span className="text-[13px] font-black text-primary tabular-nums">Lv.{lv.level}</span>
+              {reborn && (
+                <span className="shrink-0 self-center rounded-sm bg-[var(--dopa-reborn)] px-1 py-0.5 text-[9px] leading-none font-bold text-card">
+                  転生
+                </span>
+              )}
               <span className="truncate text-[11px] text-muted-foreground">{lv.title}</span>
             </p>
             <div className="mt-1.5 flex items-center gap-2">
-              <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                <div
-                  key={brimFrom ?? lv.index}
-                  className="h-full origin-left rounded-full bg-gradient-to-r from-primary to-[var(--dopa-gold)] transition-transform duration-700 ease-out motion-reduce:transition-none"
-                  style={{ transform: `scaleX(${fill})` }}
-                />
-                <span
-                  ref={shineRef}
-                  className="absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-white/80 to-transparent opacity-0"
-                />
-              </div>
+              {lv.max ? (
+                <span className="dopa-title flex-1 text-[12px] leading-none font-black tracking-[0.2em] italic">MAX</span>
+              ) : (
+                <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                  <div
+                    key={brimFrom ?? lv.level}
+                    className={cn(
+                      'h-full origin-left rounded-full bg-gradient-to-r to-[var(--dopa-gold)] transition-transform duration-700 ease-out motion-reduce:transition-none',
+                      reborn ? 'from-[var(--dopa-reborn)]' : 'from-primary',
+                    )}
+                    style={{ transform: `scaleX(${fill})` }}
+                  />
+                  <span
+                    ref={shineRef}
+                    className="absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-white/80 to-transparent opacity-0"
+                  />
+                </div>
+              )}
               <span className="inline-block text-[11px] leading-none font-bold tabular-nums">
                 <span ref={numRef} /> XP
               </span>
             </div>
-          </div>
+            {lv.max && (
+              <p className="mt-1.5 text-[10px] leading-none font-bold text-[var(--dopa-gold)]">
+                {lv.canRebirth ? '転生できます ›' : '到達点'}
+              </p>
+            )}
+          </a>
         </div>
         {toasts.map((t) => (
           <ToastCard key={t.id} toast={t} />
@@ -435,7 +462,7 @@ function Celebration({
 }: {
   card: Card
   fx: React.RefObject<HTMLDivElement | null>
-  hud: React.RefObject<HTMLDivElement | null>
+  hud: React.RefObject<HTMLElement | null>
   onDone: (id: number) => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -505,7 +532,8 @@ function Celebration({
           out.finished.then(() => onDone(card.id), () => {})
         }
       },
-      level ? 1900 : 6500,
+      // Lv.30 の知らせは読み切れるよう長めに出す
+      level ? (card.note ? 3200 : 1900) : 6500,
     )
     return () => {
       window.clearTimeout(t)
@@ -531,6 +559,7 @@ function Celebration({
               <p className="dopa-title text-[28px] leading-none font-black tracking-wide italic">LEVEL UP!</p>
               <p className="mt-2 text-[44px] leading-none font-black text-primary tabular-nums">Lv.{card.level}</p>
               <p className="mt-2 text-[15px] font-bold">{card.title}</p>
+              {card.note && <p className="mt-2 text-[13px] font-black text-[var(--dopa-gold)]">{card.note}</p>}
             </>
           ) : (
             <>

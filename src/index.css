@@ -54,6 +54,8 @@
   --dopa-glow: rgb(234 179 8 / 0.38);
   --dopa-shine: rgb(234 179 8 / 0.3);
   --dopa-ray: rgb(234 179 8 / 0.32);
+  /* 転生後の藍色（src/pages/DopaPage.tsx と HUD の「転生」の印）。文字にも使うので背景に対して 4.5:1 以上 */
+  --dopa-reborn: #4f46e5;
 }
 
 /* ダークの配色。html に .dark が付いたときに効く（端末の設定か、手動の切り替えで付く。src/lib/theme.ts） */
@@ -100,6 +102,7 @@
   --dopa-glow: rgb(242 204 96 / 0.3);
   --dopa-shine: rgb(242 204 96 / 0.22);
   --dopa-ray: rgb(242 204 96 / 0.2);
+  --dopa-reborn: #a5b4fc;
 }
 
 @theme inline {
@@ -204,6 +207,99 @@
   background-clip: text;
   color: transparent;
 }
+@keyframes dopa-fade-out {
+  to { opacity: 0; }
+}
+
+/*
+ * 転生の演出（src/components/DopaRebirth.tsx）。画面を暗い宇宙の色で覆うので、ライト・ダークに関わらず同じ配色にする。
+ * 時刻は DopaRebirth.tsx の段取りから animation の遅れとして渡す。動きを減らす設定のときは、ここのアニメーションを使わない
+ */
+.dopa-rebirth {
+  --rb-gold: #f2cc60;
+  --rb-violet: #a5b4fc;
+  color: #fff;
+}
+.rb-sky {
+  background: radial-gradient(ellipse at 50% 45%, #2e1065 0%, #1e1b4b 32%, #0b0a1f 68%, #030208 100%);
+}
+.rb-stars {
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 14%, #fff, transparent),
+    radial-gradient(1px 1px at 22% 62%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 38% 28%, var(--rb-violet), transparent),
+    radial-gradient(1px 1px at 51% 83%, #fff, transparent),
+    radial-gradient(2px 2px at 67% 41%, var(--rb-gold), transparent),
+    radial-gradient(1px 1px at 79% 9%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 91% 71%, #fff, transparent),
+    radial-gradient(1px 1px at 14% 92%, var(--rb-violet), transparent);
+  background-size: 260px 260px;
+}
+.rb-rays {
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(242 204 96 / 0.4) 0deg 4deg, transparent 4deg 14deg, rgb(165 180 252 / 0.32) 14deg 17deg, transparent 17deg 30deg);
+  mask: radial-gradient(closest-side, #000 8%, transparent 100%);
+}
+.rb-core {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #fff8dc 22%, rgb(242 204 96 / 0.75) 42%, rgb(165 180 252 / 0.35) 62%, transparent 72%);
+}
+.rb-glow { filter: drop-shadow(0 0 22px rgb(242 204 96 / 0.55)); }
+.rb-title {
+  background: linear-gradient(180deg, #fff 18%, var(--rb-gold) 58%, #e8a33c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@keyframes rb-charge {
+  0% { opacity: 0; transform: scale(0.15) rotate(0deg); }
+  25% { opacity: 0.9; }
+  100% { opacity: 1; transform: scale(1) rotate(300deg); }
+}
+@keyframes rb-settle {
+  to { opacity: 0.35; }
+}
+@keyframes rb-core-in {
+  0% { opacity: 0; transform: scale(0); }
+  20% { opacity: 1; }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes rb-core-out {
+  to { opacity: 0; transform: scale(7); }
+}
+@keyframes rb-flash {
+  0% { opacity: 0; }
+  15%, 28% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes rb-title {
+  0% { opacity: 0; transform: scale(1.9); filter: blur(14px); }
+  55% { opacity: 1; transform: scale(0.95); filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes rb-rise {
+  from { opacity: 0; transform: translateY(10px); letter-spacing: 0.2em; }
+}
+@keyframes rb-shatter {
+  to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.6); filter: blur(3px); }
+}
+@keyframes rb-reveal {
+  0% { opacity: 0; transform: scale(0.5); filter: blur(10px); }
+  60% { opacity: 1; transform: scale(1.15); filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes rb-line {
+  0% { opacity: 0; transform: scaleX(0); }
+  40% { opacity: 1; }
+  100% { opacity: 1; transform: scaleX(1); }
+}
+
+/* 転生後の称号の一覧。藍色から金色へ、うっすら色づける */
+.dopa-reborn-list {
+  border-color: color-mix(in oklab, var(--dopa-reborn) 35%, var(--border));
+  background: linear-gradient(165deg, color-mix(in oklab, var(--dopa-reborn) 9%, var(--card)), color-mix(in oklab, var(--dopa-gold) 7%, var(--card)));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dopa-toast, .dopa-pop { animation: none; }
   .dopa-rays, .dopa-sweep::after { display: none; }

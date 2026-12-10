@@ -24,8 +24,9 @@ import { NoteCaptureProvider } from '@/components/notes/NoteCapture'
 
 // ドパガキモードの演出は、モードをオンにしたときだけ読み込む
 const DopaLayer = lazy(() => import('@/components/DopaLayer').then((m) => ({ default: m.DopaLayer })))
+const DopaPage = lazy(() => import('@/pages/DopaPage').then((m) => ({ default: m.DopaPage })))
 
-function route(path: string) {
+function route(path: string, dopa: boolean) {
   const [, top, sub, sub2] = path.split('/')
   switch (top) {
     case 'learn':
@@ -44,6 +45,15 @@ function route(path: string) {
       return <Flashcards />
     case 'notes':
       return <NotesPage />
+    // モードがオフのときは、転生のページもないものとして扱う
+    case 'dopa':
+      return dopa ? (
+        <Suspense fallback={null}>
+          <DopaPage />
+        </Suspense>
+      ) : (
+        <NotFound />
+      )
     default:
       return <NotFound />
   }
@@ -90,7 +100,7 @@ export default function App() {
       </div>
       <NoteCaptureProvider>
         <main className="mx-auto max-w-2xl px-4 pt-5 pb-24">
-          {route(path)}
+          {route(path, dopa.on)}
           <AppFooter />
         </main>
       </NoteCaptureProvider>
