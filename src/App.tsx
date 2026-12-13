@@ -1,9 +1,6 @@
-import { lazy, Suspense } from 'react'
 import { useHashPath } from '@/lib/router'
-import { Monitor, Moon, Sparkles, Sun } from 'lucide-react'
+import { Monitor, Moon, Sun } from 'lucide-react'
 import { themeLabel, useTheme } from '@/lib/theme'
-import { isDopaPage, useDopa } from '@/lib/dopa'
-import { cn } from '@/lib/utils'
 import { BottomNav } from '@/components/BottomNav'
 import { AppFooter } from '@/components/AppFooter'
 import { LearnIndex } from '@/pages/LearnIndex'
@@ -22,11 +19,7 @@ import { NotFound } from '@/pages/NotFound'
 import { NotesPage } from '@/pages/NotesPage'
 import { NoteCaptureProvider } from '@/components/notes/NoteCapture'
 
-// ドパガキモードの演出は、モードをオンにしたときだけ読み込む
-const DopaLayer = lazy(() => import('@/components/DopaLayer').then((m) => ({ default: m.DopaLayer })))
-const DopaPage = lazy(() => import('@/pages/DopaPage').then((m) => ({ default: m.DopaPage })))
-
-function route(path: string, dopa: boolean) {
+function route(path: string) {
   const [, top, sub, sub2] = path.split('/')
   switch (top) {
     case 'learn':
@@ -45,15 +38,6 @@ function route(path: string, dopa: boolean) {
       return <Flashcards />
     case 'notes':
       return <NotesPage />
-    // モードがオフのときは、転生のページもないものとして扱う
-    case 'dopa':
-      return dopa ? (
-        <Suspense fallback={null}>
-          <DopaPage />
-        </Suspense>
-      ) : (
-        <NotFound />
-      )
     default:
       return <NotFound />
   }
@@ -62,7 +46,6 @@ function route(path: string, dopa: boolean) {
 export default function App() {
   const path = useHashPath()
   const { theme, next, cycle } = useTheme()
-  const dopa = useDopa()
   const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor
   const tabPath = path.startsWith('/cards') ? '/quiz' : path.startsWith('/notes') ? '/learn' : path
   return (
@@ -77,18 +60,6 @@ export default function App() {
           <span className="ml-auto rounded-full border px-2 py-0.5 text-[10px] text-muted-foreground">非公式</span>
           <button
             type="button"
-            onClick={dopa.toggle}
-            aria-label={`ドパガキモード：${dopa.on ? 'オン（押すとオフ）' : 'オフ（押すとオン）'}`}
-            title={`ドパガキモード：${dopa.on ? 'オン' : 'オフ'}`}
-            className={cn(
-              'flex size-8 items-center justify-center rounded-md hover:bg-muted',
-              dopa.on ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            <Sparkles className={cn('size-[18px]', dopa.on && 'fill-primary/20')} aria-hidden />
-          </button>
-          <button
-            type="button"
             onClick={cycle}
             aria-label={`外観：${themeLabel[theme]}（押すと${themeLabel[next]}）`}
             title={`外観：${themeLabel[theme]}`}
@@ -100,15 +71,10 @@ export default function App() {
       </div>
       <NoteCaptureProvider>
         <main className="mx-auto max-w-2xl px-4 pt-5 pb-24">
-          {route(path, dopa.on)}
+          {route(path)}
           <AppFooter />
         </main>
       </NoteCaptureProvider>
-      {dopa.on && isDopaPage(path) && (
-        <Suspense fallback={null}>
-          <DopaLayer path={path} />
-        </Suspense>
-      )}
       <BottomNav path={tabPath} />
     </div>
   )
