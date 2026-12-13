@@ -1,14 +1,14 @@
 import { BookOpen, Database, Search, ChartColumn, GraduationCap } from 'lucide-react'
-import { href } from '@/lib/router'
+import { prepareTabRestore, tabHref, type TabRoot } from '@/lib/router'
 import { cn } from '@/lib/utils'
 
-const tabs = [
+const tabs: readonly { to: TabRoot; label: string; icon: typeof BookOpen }[] = [
   { to: '/learn', label: '学ぶ', icon: BookOpen },
   { to: '/files', label: '図鑑', icon: Database },
   { to: '/search', label: '調べる', icon: Search },
   { to: '/data', label: 'データ', icon: ChartColumn },
   { to: '/quiz', label: 'クイズ', icon: GraduationCap },
-] as const
+]
 
 export function BottomNav({ path }: { path: string }) {
   return (
@@ -22,7 +22,10 @@ export function BottomNav({ path }: { path: string }) {
           return (
             <li key={to}>
               <a
-                href={href(to)}
+                href={tabHref(to, active)}
+                onClick={() => {
+                  if (!active) prepareTabRestore(to)
+                }}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors',
