@@ -38,24 +38,118 @@ export function HokatsuFigure() {
     <div className="text-[12.5px] leading-5">
       <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-1.5">
         <Box tone={1}>
-          <Title tone={1}>包括部分</Title>
+          <Title tone={1}>包括部分（1日定額）</Title>
           <p>診断群分類点数表の点数 × 医療機関別係数 × 入院日数</p>
           <p className="mt-1 text-muted-foreground">入院基本料、検査、画像診断、投薬、注射、処置 など</p>
         </Box>
         <span className="self-center text-base font-bold text-muted-foreground">＋</span>
         <Box tone={2}>
-          <Title tone={2}>出来高部分</Title>
-          <p>医科点数表で、行為ごとに点数を積み上げる</p>
-          <p className="mt-1 text-muted-foreground">手術（Kコード）など、包括の一覧にないもの</p>
+          <Title tone={2}>出来高部分（行為ごとに加算）</Title>
+          <p>医科点数表で、実施した行為ごとに点数を積み上げる</p>
+          <p className="mt-1 text-muted-foreground">手術（Kコード）、麻酔、放射線治療、包括除外項目 など</p>
         </Box>
       </div>
       <Down />
       <Box tone="g" className="text-center">
-        <p className="font-bold">実際の請求 → Dファイル</p>
+        <p className="font-bold">その月の入院医療費（請求点数の合計）</p>
       </Box>
-      <p className="mt-2 text-[12px] text-muted-foreground">
-        入院EF統合ファイルには、包括された行為も含めて、すべての行為が出来高で計算した点数つきで入ります。
-      </p>
+    </div>
+  )
+}
+
+export function BillingFlowFigure() {
+  return (
+    <div className="space-y-1.5 text-[12.5px] leading-5">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-1.5">
+        <Box tone="g">
+          <Title tone="g">患者（被保険者）</Title>
+          <p className="text-muted-foreground">保険証を提示して受診し、窓口で一部負担金（原則1〜3割）を払う</p>
+        </Box>
+        <span className="self-center text-xs font-semibold text-muted-foreground">⇄</span>
+        <Box tone={1}>
+          <Title tone={1}>医療機関（病院・診療所）</Title>
+          <p className="text-muted-foreground">診療を提供し、残りの医療費を月1回のレセプトにまとめる（1点＝10円）</p>
+        </Box>
+      </div>
+      <Down label="翌月10日までにレセプト（診療報酬明細書）を請求" />
+      <Box tone={2}>
+        <Title tone={2}>審査支払機関（支払基金・国保連）</Title>
+        <p className="text-muted-foreground">
+          レセプトの内容を審査する。不備があれば差し戻し（返戻）、算定ルールに合わなければ減額（査定）を行う
+        </p>
+      </Box>
+      <Down label="審査済みの請求 ⇄ 医療費の支払い（審査支払機関を経由して医療機関へ）" />
+      <Box tone={3}>
+        <Title tone={3}>医療保険者（健康保険組合・協会けんぽ・市町村など）</Title>
+        <p className="text-muted-foreground">加入者の保険料と公費を財源に、残りの医療費（7〜9割）を支払う</p>
+      </Box>
+    </div>
+  )
+}
+
+export function DpcTreeFigure() {
+  return (
+    <div className="space-y-1 text-[12.5px] leading-5">
+      <Box tone="c1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+          <Title tone="c1">1層目：傷病名（1〜6桁目）</Title>
+          <span className="font-mono text-xs">例：050130（心不全）</span>
+        </div>
+        <p className="text-muted-foreground">医療資源を最も投入した傷病名（ICD-10）から疾患コードが決まる</p>
+      </Box>
+      <Down label="手術の有無・種類で枝分かれ" />
+      <Box tone="c2">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+          <Title tone="c2">2層目：手術（9〜10桁目）</Title>
+          <span className="font-mono text-xs">99（手術なし）／97／01〜</span>
+        </div>
+        <p className="text-muted-foreground">定義テーブルに定められた手術（Kコード）を実施したかで分岐する</p>
+      </Box>
+      <Down label="処置・副傷病・重症度などでさらに枝分かれ" />
+      <Box tone="g">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+          <Title tone="g">3層目：処置・副傷病・重症度等（7・8・11〜14桁目）</Title>
+          <span className="font-mono text-xs">xx / 00x0 など</span>
+        </div>
+        <p className="text-muted-foreground">病態・年齢等、手術・処置等1・2、定義副傷病（併存症・後発疾患）、重症度等で分岐</p>
+      </Box>
+      <Down />
+      <Box tone={1} className="text-center">
+        <p className="font-bold">1つの14桁コード（診断群分類）に確定 → 入院日Ⅰ・Ⅱ・Ⅲと日額点数が決まる</p>
+      </Box>
+    </div>
+  )
+}
+
+export function HospitalSystemsFigure() {
+  return (
+    <div className="space-y-1.5 text-[12.5px] leading-5">
+      <Box tone="g">
+        <Title tone="g">電子カルテ・オーダリングシステム（日々の診療記録）</Title>
+        <p className="text-muted-foreground">医師・看護師が毎日の診察・検査・処方・手術・看護必要度（Hファイルの元）を記録する</p>
+      </Box>
+      <Down label="目的と単位の異なる2つの流れに分かれる" />
+      <div className="grid gap-1.5 sm:grid-cols-2">
+        <Box tone={2}>
+          <Title tone={2}>医事会計システム（レセコン）</Title>
+          <p className="mt-0.5 font-semibold">単位：診療月ごと（毎月）</p>
+          <p className="mt-0.5 text-muted-foreground">
+            毎月の保険請求（電子レセプト）を計算し、同じ明細から入院・外来のE・FファイルとDファイルを書き出す
+          </p>
+        </Box>
+        <Box tone={1}>
+          <Title tone={1}>退院時サマリ・コーディング</Title>
+          <p className="mt-0.5 font-semibold">単位：退院・転棟ごと（1入院）</p>
+          <p className="mt-0.5 text-muted-foreground">
+            退院・転棟時に主治医と診療情報管理部門が医療資源病名と分類を確定し、様式1（および様式4）を作る
+          </p>
+        </Box>
+      </div>
+      <Down label="月ごとにそろえて統合・チェック・匿名化" />
+      <Box tone={3}>
+        <Title tone={3}>DPCデータ提出支援ツール → DPC調査事務局へ提出</Title>
+        <p className="text-muted-foreground">E・Fの統合、様式3の入力、Kファイル（一次共通ID）生成、形式チェックを行う</p>
+      </Box>
     </div>
   )
 }

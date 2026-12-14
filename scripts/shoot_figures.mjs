@@ -10,7 +10,7 @@ import { join } from 'node:path'
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const BASE = process.env.BASE_URL ?? 'http://localhost:4173/dpc-study/'
-const order = ['overview', 'hospitals', 'keisu', 'flow', 'receipt', 'shisetsu', 'bed', 'ndb']
+const order = ['basics', 'overview', 'coding', 'hospitals', 'flow', 'keisu', 'receipt', 'shisetsu', 'bed', 'ndb']
 const [outDir = 'review/shots', ...args] = process.argv.slice(2)
 const pick = args.length ? args : order
 mkdirSync(outDir, { recursive: true })

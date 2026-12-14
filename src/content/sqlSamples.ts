@@ -1,9 +1,9 @@
-import type { Chapter } from './types'
+import type { Article } from './types'
 
 /**
  * 結合のサンプル（SQL）。データはすべて架空。項目名・コード値は実施説明資料の表記に合わせている。
  */
-export const sqlSamples: Chapter = {
+export const sqlSamples: Article = {
   id: 'sql',
   title: '結合のサンプル（SQL）',
   lead: '架空の数行のデータで、様式1・入院EF統合ファイル・Dファイルをつなぐ流れを追います。項目名は実施説明資料の表記に合わせ、説明のため列名を日本語にしています。',

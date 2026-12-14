@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { ChevronRight, GraduationCap, MessageCircleQuestion, NotebookPen } from 'lucide-react'
-import { chapters, getChapter } from '@/content/chapters'
+import { chapters, getChapter, getChapterPart } from '@/content/chapters'
 import { questions } from '@/content/quiz'
 import { href } from '@/lib/router'
 import { PageHeader } from '@/components/PageHeader'
@@ -46,12 +46,13 @@ export function ChapterPage({ id, section }: { id: string; section?: string }) {
   }, [section, id])
   if (!chapter) return <NotFound />
   const index = chapters.findIndex((c) => c.id === id)
+  const part = getChapterPart(chapter.part)
   const next = chapters[index + 1]
   const quizCount = questions.filter((q) => q.chapter === id).length
   return (
     <article>
       <PageHeader
-        eyebrow={`第${index + 1}章`}
+        eyebrow={part ? `${part.label} ・ 第${index + 1}章` : `第${index + 1}章`}
         title={chapter.title}
         lead={chapter.lead}
         back={{ to: '/learn', label: '学ぶ' }}

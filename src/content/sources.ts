@@ -1,7 +1,7 @@
 import type { Source, SourceId } from './types'
 
 /** 確認日。資料を見直したら更新する */
-export const CHECKED_AT = '2026年11月28日'
+export const CHECKED_AT = '2026年12月13日'
 
 export const sources: Source[] = [
   {
@@ -263,6 +263,26 @@ export const sources: Source[] = [
     title: '医療機関等情報支援システム（G-MIS）：Gathering Medical Information System',
     url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000121431_00130.html',
     usedFor: '英語の意味（G-MISの英語名）',
+  },
+  {
+    id: 'iryouhoken01b',
+    title: '医療保険制度の概要（診療報酬制度について・保険診療の概念図）',
+    url: 'https://www.mhlw.go.jp/bunya/iryouhoken/iryouhoken01/dl/01b.pdf',
+    usedFor: '医療費と病院のきほん（1点＝10円、窓口負担・審査支払機関・医療保険者の流れ、出来高払い制）',
+  },
+  {
+    id: 'ccpMatrix',
+    title: 'CCP Matrixについて（中央社会保険医療協議会 診療報酬調査専門組織・DPC評価分科会 提出資料）',
+    url: 'https://www.mhlw.go.jp/stf/shingi/2r98520000030h55-att/2r98520000030ha6.pdf',
+    usedFor: '14桁のDPCコードと傷病名（樹形図の分岐構造とCCPマトリックスの考え方）',
+  },
+  {
+    id: 'byoinjohoR8',
+    title: '令和８年度 病院情報の公表の集計条件等について',
+    edition: '令和８年８月版',
+    url: 'https://www01.prrism.com/dpc/2026/byoinjoho/08shukeijoken.pdf',
+    usedFor: '医療機関別係数の詳細（病院指標7項目と医療の質指標9項目、集計条件）',
+    publisher: '厚生労働省 DPC調査事務局',
   },
 ]
 

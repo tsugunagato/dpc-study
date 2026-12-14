@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { blockHash } from '../src/lib/blockHash.ts'
 
-const order = ['overview', 'hospitals', 'keisu', 'flow', 'receipt', 'shisetsu', 'bed', 'ndb']
+const order = ['basics', 'overview', 'coding', 'hospitals', 'flow', 'keisu', 'receipt', 'shisetsu', 'bed', 'ndb']
 const KIND = {
   term: '用語がわからない',
   premise: '前提が抜けている',

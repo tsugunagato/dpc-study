@@ -13,7 +13,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const [A, B] = process.argv.slice(2)
 if (!A || !B) throw new Error('比べる2つのURLを渡してください')
 
-const chapters = ['overview', 'hospitals', 'keisu', 'flow', 'receipt', 'shisetsu', 'bed', 'ndb']
+const chapters = ['basics', 'overview', 'coding', 'hospitals', 'flow', 'keisu', 'receipt', 'shisetsu', 'bed', 'ndb']
 const files = ['yoshiki1', 'yoshiki3', 'yoshiki4', 'h', 'ef-nyuin', 'ef-gairai', 'd', 'k']
 /** 比べる画面。storage は開く前に入れる localStorage（キーは dpc-study: を除いた部分）、click は開いたあとに順に押す要素 */
 const states = [

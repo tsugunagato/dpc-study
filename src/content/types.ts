@@ -41,6 +41,9 @@ export type SourceId =
   | 'icdAbc'
   | 'ndbGuide'
   | 'gmis'
+  | 'iryouhoken01b'
+  | 'ccpMatrix'
+  | 'byoinjohoR8'
 
 export type Source = {
   id: SourceId
@@ -74,12 +77,15 @@ export type Block =
 export type EnglishWord = { w: string; meaning: string; nuance?: string }
 
 export type FigureId =
+  | 'billingFlow'
   | 'dpcCode'
+  | 'dpcTree'
   | 'fileMap'
   | 'hokatsu'
   | 'tensuParts'
   | 'stair'
   | 'hospitalTypes'
+  | 'hospitalSystems'
   | 'keisuStack'
   | 'submitFlow'
   | 'receiptFile'
@@ -88,17 +94,43 @@ export type FigureId =
   | 'bedFunctions'
   | 'ndbVenn'
 
+export type PartId = 'foundation' | 'core' | 'ecosystem'
+
+export type ChapterPart = {
+  id: PartId
+  label: string
+  title: string
+  lead: string
+}
+
+export type ChapterId =
+  | 'basics'
+  | 'overview'
+  | 'coding'
+  | 'hospitals'
+  | 'flow'
+  | 'keisu'
+  | 'receipt'
+  | 'shisetsu'
+  | 'bed'
+  | 'ndb'
+
 export type Section = {
   heading: string
   blocks: Block[]
 }
 
-export type Chapter = {
+export type Article = {
   id: string
   title: string
   lead: string
   sections: Section[]
   sources: SourceRef[]
+}
+
+export type Chapter = Article & {
+  id: ChapterId
+  part: PartId
 }
 
 export type Column = {
@@ -151,4 +183,4 @@ export type Question = {
   sources: SourceRef[]
 }
 
-export type QuizChapterId = 'overview' | 'hospitals' | 'keisu' | 'flow' | 'receipt' | 'shisetsu' | 'bed' | 'ndb' | 'files'
+export type QuizChapterId = ChapterId | 'files'

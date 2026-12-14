@@ -1,20 +1,80 @@
 import type { Question, QuizChapterId, SourceRef } from './types'
 
 export const quizChapters: { id: QuizChapterId; title: string; learnPath: string }[] = [
-  { id: 'overview', title: 'DPC/PDPSの全体像', learnPath: '/learn/overview' },
-  { id: 'hospitals', title: '病院の種類', learnPath: '/learn/hospitals' },
-  { id: 'keisu', title: '医療機関別係数のしくみ', learnPath: '/learn/keisu' },
-  { id: 'flow', title: 'データ提出の流れ', learnPath: '/learn/flow' },
-  { id: 'receipt', title: 'レセプトと集計単位', learnPath: '/learn/receipt' },
-  { id: 'shisetsu', title: '施設基準と重症度、医療・看護必要度', learnPath: '/learn/shisetsu' },
-  { id: 'bed', title: '病床機能報告と外来機能報告', learnPath: '/learn/bed' },
-  { id: 'ndb', title: 'NDBとの関係', learnPath: '/learn/ndb' },
+  { id: 'basics', title: '第1章 医療費と病院のきほん', learnPath: '/learn/basics' },
+  { id: 'overview', title: '第2章 DPC/PDPSの計算のしくみ', learnPath: '/learn/overview' },
+  { id: 'coding', title: '第3章 14桁のDPCコードと傷病名', learnPath: '/learn/coding' },
+  { id: 'hospitals', title: '第4章 DPCデータと提出する病院', learnPath: '/learn/hospitals' },
+  { id: 'flow', title: '第5章 院内のデータ作成・集計単位・提出の流れ', learnPath: '/learn/flow' },
+  { id: 'keisu', title: '第6章 医療機関別係数の詳細', learnPath: '/learn/keisu' },
+  { id: 'receipt', title: '第7章 電子レセプトの構造', learnPath: '/learn/receipt' },
+  { id: 'shisetsu', title: '第8章 施設基準と重症度、医療・看護必要度', learnPath: '/learn/shisetsu' },
+  { id: 'bed', title: '第9章 病床機能報告と外来機能報告', learnPath: '/learn/bed' },
+  { id: 'ndb', title: '第10章 NDBと公的データベース', learnPath: '/learn/ndb' },
   { id: 'files', title: '付録：データファイル図鑑', learnPath: '/files' },
 ]
 
 const spec = (page: string): SourceRef[] => [{ id: 'spec', page }]
 
 export const questions: Question[] = [
+  {
+    id: 'basics-1',
+    chapter: 'basics',
+    question: '公的医療保険の診療報酬で、「1点」の単価はいくらとして計算する？',
+    choices: ['10円', '1円', '100円', '病院ごとに異なる'],
+    answer: 0,
+    explanation: '診療報酬点数表では個々の医療技術やサービスを点数化して評価しており、1点の単価を10円として計算します。',
+    sources: [{ id: 'iryouhoken01b', page: '1〜2ページ' }],
+  },
+  {
+    id: 'basics-2',
+    chapter: 'basics',
+    question: '医療機関が毎月作成したレセプトを提出し、内容の審査と保険者への請求取り次ぎを行う機関はどれ？',
+    choices: [
+      '審査支払機関（社会保険診療報酬支払基金・国民健康保険団体連合会）',
+      '地方厚生（支）局',
+      '都道府県知事',
+      'DPC調査事務局',
+    ],
+    answer: 0,
+    explanation:
+      '医療機関は窓口の一部負担金を除いた医療費について、審査支払機関（支払基金・国保連）へレセプトを提出し、審査を経て保険者から支払いを受けます。',
+    sources: [{ id: 'iryouhoken01b', page: '2ページ' }],
+  },
+  {
+    id: 'basics-3',
+    chapter: 'basics',
+    question: 'レセプトの審査で、記載不備などのためレセプトがいったん医療機関へ差し戻され、修正して翌月以降に再請求することを何と呼ぶ？',
+    choices: ['返戻（へんれい）', '査定', '包括', '転棟'],
+    answer: 0,
+    explanation:
+      '差し戻しを返戻、算定ルールに合わない部分の点数が減額されることを査定と呼びます。返戻による再請求があると、レセプトの診療年月と請求年月がずれます。',
+    sources: [{ id: 'rezeKiroku', page: '6〜8ページ' }, ...spec('192ページ')],
+  },
+  {
+    id: 'basics-4',
+    chapter: 'basics',
+    question: '医療法上、「病院」と「有床診療所」を分ける入院用ベッド（病床）数の境目は？',
+    choices: [
+      '20床以上が病院、19床以下が有床診療所',
+      '100床以上が病院、99床以下が有床診療所',
+      '50床以上が病院、49床以下が有床診療所',
+      '1床でもあればすべて病院',
+    ],
+    answer: 0,
+    explanation: '医療法では20床以上の病床を持つ施設が病院、19床以下の病床を持つ施設が有床診療所、病床を持たない施設が無床診療所です。',
+    sources: [{ id: 'bedManual', page: '4〜5ページ' }],
+  },
+  {
+    id: 'basics-5',
+    chapter: 'basics',
+    question: '同じ病院の中で、急性期の一般病棟から回復期や療養の病棟など別の病棟へ移ることを何と呼ぶ？',
+    choices: ['転棟', '転院', '退院', '外泊'],
+    answer: 0,
+    explanation:
+      '同じ病院内で別の病棟へ移ることを転棟、別の病院や診療所へ移ることを転院と呼びます。DPCデータでは転棟と転院は別の動きとして扱います。',
+    sources: spec('42ページ'),
+  },
   // 全体像
   {
     id: 'overview-1',
@@ -68,12 +128,77 @@ export const questions: Question[] = [
   {
     id: 'overview-5',
     chapter: 'overview',
-    question: '14桁の診断群分類番号で「手術」を表すのは何桁目？',
+    question: 'DPC対象病院の一般病棟に入院しても、DPC/PDPSの対象外となり出来高で算定するケースとして定められているものはどれ？',
+    choices: [
+      '入院後24時間以内に死亡した患者',
+      '救急車で搬送されて入院した患者',
+      '75歳以上の高齢患者',
+      '入院期間Ⅰの途中で退院した患者',
+    ],
+    answer: 0,
+    explanation:
+      '入院後24時間以内に死亡した患者や生後1週間以内に死亡した新生児、定められた臓器移植術、評価療養（治験・先進医療など）を受ける患者などは出来高算定になります。',
+    sources: [{ id: 'santeiTsuchi', page: '2ページ' }],
+  },
+  {
+    id: 'coding-1',
+    chapter: 'coding',
+    question: '14桁の診断群分類番号で「手術（2層目）」を表すのは何桁目？',
     choices: ['1〜2桁目', '7桁目', '9〜10桁目', '14桁目'],
     answer: 2,
     explanation:
       '9〜10桁目が手術（2層目）です。1〜2桁目はMDC、7桁目は病態等分類、14桁目は重症度等を表します。',
     sources: [{ id: 'codingText', page: '9ページ' }],
+  },
+  {
+    id: 'coding-2',
+    chapter: 'coding',
+    question: '14桁の診断群分類番号の1層目（上6桁の疾患コード）を決める傷病名はどれ？',
+    choices: [
+      '医療資源を最も投入した傷病名',
+      '主傷病名',
+      '入院の契機となった傷病名',
+      '入院時併存症',
+    ],
+    answer: 0,
+    explanation:
+      '1回の入院期間中に最も医療資源を投入した傷病名を1つだけ選び、それが1層目（上6桁）を決めます。カルテの主傷病名や入院契機病名と一致するとは限りません。',
+    sources: [{ id: 'codingText', page: '8ページ' }],
+  },
+  {
+    id: 'coding-3',
+    chapter: 'coding',
+    question: '5種類の傷病名のうち、「入院した時点では存在せず、入院したあとに新たに起きた病気や合併症」を記録する項目は？',
+    choices: ['入院後発症疾患', '入院時併存症', '入院の契機となった傷病名', '主傷病名'],
+    answer: 0,
+    explanation:
+      '入院時点で既にあった持病は「入院時併存症」、入院後に新たに発症した病気や合併症は「入院後発症疾患」に分けて記録します。',
+    sources: [{ id: 'codingText', page: '22ページ' }, ...spec('79〜80ページ')],
+  },
+  {
+    id: 'coding-4',
+    chapter: 'coding',
+    question: '同一疾患内で複数の手術や処置を実施し、診断群分類定義樹形図（ツリー図）の複数のコードに該当しうるときの選び方は？',
+    choices: [
+      'ツリー図において下に掲げるDPCコードを優先して選択する',
+      'ツリー図において上に掲げるDPCコードを優先して選択する',
+      '実施した日が早いほうの手術のコードを選択する',
+      '複数のDPCコードを同時に請求する',
+    ],
+    answer: 0,
+    explanation:
+      '1回の入院につき1つの診断群分類を選びます。複数の枝に該当しうる場合は、手術・処置等1・2・定義副傷病のすべてについてツリー図の下に掲げるコードを優先します。',
+    sources: [{ id: 'santeiTsuchi', page: '4ページ' }],
+  },
+  {
+    id: 'coding-5',
+    chapter: 'coding',
+    question: '脳梗塞や肺炎などの一部疾患で使われる、手術・処置と副傷病等の組み合わせから医療資源必要度が近いグループを統計的にまとめて支払い分類に対応づける方式は？',
+    choices: ['CCPマトリックス', 'MDC18分類', '必要度Ⅱ', 'STEM7'],
+    answer: 0,
+    explanation:
+      'CCPマトリックス（Comorbidity Complication Procedure Matrix）は、樹形図の階層順の枝分かれによる分類数増加の制約を超え、医療資源必要度が類似した組み合わせを支払い分類へ束ねる方式です。',
+    sources: [{ id: 'ccpMatrix', page: '3〜5、11ページ' }],
   },
   // 病院の種類
   {
@@ -108,7 +233,7 @@ export const questions: Question[] = [
     choices: ['調査に参加するすべての病院', 'DPC対象病院のみ', 'DPC準備病院のみ', '出来高算定病院のみ'],
     answer: 1,
     explanation:
-      'Dファイルは、DPC/PDPSで実際に請求した内容（包括部分と出来高部分）を記録するファイルです。包括評価とは、診断群分類ごとに決まった1日当たりの定額で入院医療費を計算することです（第1章「包括と出来高」）。DPC/PDPSで算定する（包括部分と出来高部分を合算して請求する）のは、DPC対象病院だけです。DPC準備病院と出来高算定病院は、医科点数表の出来高だけで請求します。これはDPC/PDPSの出来高部分とは別の請求なので、Dファイルには入りません。これらの病院の診療行為の明細は、入院EF統合ファイルで見られます。',
+      'Dファイルは、DPC/PDPSで実際に請求した内容（包括部分と出来高部分）を記録するファイルです。包括評価とは、診断群分類ごとに決まった1日当たりの定額で入院医療費を計算することです（第2章「包括と出来高の組み合わせ」）。DPC/PDPSで算定する（包括部分と出来高部分を合算して請求する）のは、DPC対象病院だけです。DPC準備病院と出来高算定病院は、医科点数表の出来高だけで請求します。これはDPC/PDPSの出来高部分とは別の請求なので、Dファイルには入りません。これらの病院の診療行為の明細は、入院EF統合ファイルで見られます。',
     sources: spec('9ページ'),
   },
   {
@@ -122,7 +247,7 @@ export const questions: Question[] = [
       'DPC準備病院のみ',
     ],
     answer: 0,
-    explanation: '外来EF統合ファイルは、DPC対象病院とデータ提出加算2の届出病院だけが作成し、それ以外は作成不要です。DPC対象病院は、参加手続きの通知で外来診療のデータの提出を求められています。データ提出加算2は、入院に加えて外来のデータも提出する区分です（第2章「病院の種類で変わる提出ファイル」）。',
+    explanation: '外来EF統合ファイルは、DPC対象病院とデータ提出加算2の届出病院だけが作成し、それ以外は作成不要です。DPC対象病院は、参加手続きの通知で外来診療のデータの提出を求められています。データ提出加算2は、入院に加えて外来のデータも提出する区分です（第4章「病院の種類で変わる提出ファイル」）。',
     sources: spec('8ページ'),
   },
   {
