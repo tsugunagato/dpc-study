@@ -44,7 +44,7 @@ export const receiptChapter: Chapter = {
           type: 'figure',
           id: 'receiptFile',
           caption:
-            '医科の電子レセプト（RECEIPTC.UKE）の並びです。主なレコードだけを示しています。なお、色の意味はこの図の中だけのものです。',
+            '医科の電子レセプト（RECEIPTC.UKE）の並びです。主なレコードだけを示しています。',
         },
         {
           type: 'table',

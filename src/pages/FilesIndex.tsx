@@ -47,7 +47,7 @@ export function FilesIndex() {
           <FileMapFigure linkTo={(id) => href(`/files/${id}`)} />
           <FileMapKeys items={MAP_KEYS} />
           <figcaption className="mt-3 text-[12px] leading-5 text-muted-foreground">
-            線の上の言葉は、結ぶときに使う項目のまとまりです。実線は入院単位、破線は患者単位、点線は病棟の対応表を経由する結び方です。色の意味はこの図の中だけのものです。結ぶときの注意は、下の「ファイル同士の結合キー」を見てください。
+            線の上の言葉は、結ぶときに使う項目のまとまりです。実線は入院単位、破線は患者単位、点線は病棟の対応表を経由する結び方です。結ぶときの注意は、下の「ファイル同士の結合キー」を見てください。
           </figcaption>
         </figure>
       </section>

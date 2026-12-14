@@ -52,7 +52,7 @@ function AlertDescription({
     <div
       data-slot="alert-description"
       className={cn(
-        "col-start-2 grid justify-items-start gap-1 [&_p]:leading-relaxed",
+        "col-start-2 [&_p]:leading-relaxed",
         className
       )}
       {...props}
