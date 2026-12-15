@@ -12,32 +12,23 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
+import { cn, normalizeSearch } from '@/lib/utils'
 
 const categories = ['すべて', '制度', '病院', 'コード', 'データ', '提出', '診療'] as const
-
-/** ひらがな・カタカナ・全角英数を寄せて比較する */
-function normalize(s: string) {
-  return s
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
-    .replace(/\s+/g, '')
-}
 
 export function SearchPage() {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState<(typeof categories)[number]>('すべて')
   const results = useMemo(() => {
-    const nq = normalize(q)
+    const nq = normalizeSearch(q)
     return terms
       .filter((t) => cat === 'すべて' || t.category === cat)
       .filter(
         (t) =>
           !nq ||
-          normalize(t.term).includes(nq) ||
-          normalize(t.reading).includes(nq) ||
-          normalize(t.definition).includes(nq),
+          normalizeSearch(t.term).includes(nq) ||
+          normalizeSearch(t.reading).includes(nq) ||
+          normalizeSearch(t.definition).includes(nq),
       )
       .sort((a, b) => a.reading.localeCompare(b.reading, 'ja'))
   }, [q, cat])
@@ -49,9 +40,7 @@ export function SearchPage() {
     if (!missed) return
     const t = window.setTimeout(() => addMiss(missed), 1500)
     return () => window.clearTimeout(t)
-    // addMiss は毎回作り直されるので依存に入れない
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [missed])
+  }, [missed, addMiss])
 
   const sourceRefs = useMemo(() => {
     const seen = new Map<string, Term['sources'][number]>()

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Check, ClipboardCopy, MessageCircleQuestion, Share, X } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
@@ -13,6 +13,7 @@ import {
   useNotes,
   useSearchMisses,
   type Note,
+  type NotePatch,
 } from '@/lib/notes'
 
 const filters = [
@@ -46,26 +47,28 @@ export function NotesPage() {
   const [filter, setFilter] = useState<(typeof filters)[number]['id']>('unsent')
   const [done, setDone] = useState<'' | 'copied' | 'shared' | 'failed'>('')
 
-  const unsent = notes.filter((n) => !n.sentAt)
+  const unsent = useMemo(() => notes.filter((n) => !n.sentAt), [notes])
   const shown = useMemo(
     () => (filter === 'unsent' ? unsent : notes).slice().sort((a, b) => b.createdAt - a.createdAt),
-    // unsent は notes から作るので notes だけでよい
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [notes, filter],
+    [notes, unsent, filter],
   )
   const wrongQuiz = Object.entries(quiz)
     .filter(([, r]) => !r.correct)
     .map(([id]) => id)
 
-  // 未送信があれば未送信だけ、なければ全件を書き出す
   const target = unsent.length ? unsent : notes
   const text = () => notesToMarkdown(target, misses, wrongQuiz)
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator
 
+  useEffect(() => {
+    if (!done) return
+    const t = window.setTimeout(() => setDone(''), 4000)
+    return () => window.clearTimeout(t)
+  }, [done])
+
   const afterSend = (kind: 'copied' | 'shared') => {
     markSent(target.map((n) => n.id))
     setDone(kind)
-    window.setTimeout(() => setDone(''), 4000)
   }
 
   return (
@@ -201,16 +204,20 @@ function NoteCard({
   onRemove,
 }: {
   note: Note
-  onUpdate: (p: Partial<Note>) => void
+  onUpdate: (p: NotePatch) => void
   onRemove: () => void
 }) {
-  const [resolving, setResolving] = useState(false)
+  const [mode, setMode] = useState<'idle' | 'resolving' | 'confirmDelete'>('idle')
   const [where, setWhere] = useState('')
-  const [confirmDelete, setConfirmDelete] = useState(false)
   const a = note.anchor
   const link =
     a.type === 'chapter' ? href(`/learn/${a.chapterId}/${a.sectionIndex}`) : href(`/quiz/${a.chapterId}`)
   const quote = a.type === 'chapter' ? a.quote : undefined
+
+  const startResolving = () => {
+    setWhere('')
+    setMode('resolving')
+  }
 
   return (
     <li className={cn('rounded-lg border bg-card p-4', note.status === 'understood' && 'opacity-70')}>
@@ -240,7 +247,7 @@ function NoteCard({
         <p className="mt-2 text-[13px] leading-6 text-muted-foreground">わかったきっかけ：{note.understoodNote}</p>
       )}
 
-      {resolving ? (
+      {mode === 'resolving' ? (
         <div className="mt-3 space-y-2">
           <label className="block text-[13px] font-semibold">
             どこで・何でわかった？<span className="ml-1 font-normal text-muted-foreground">（任意）</span>
@@ -256,12 +263,20 @@ function NoteCard({
               size="sm"
               onClick={() => {
                 onUpdate({ status: 'understood', understoodAt: Date.now(), understoodNote: where.trim() || undefined })
-                setResolving(false)
+                setWhere('')
+                setMode('idle')
               }}
             >
               わかったにする
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => setResolving(false)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setWhere('')
+                setMode('idle')
+              }}
+            >
               やめる
             </Button>
           </div>
@@ -269,14 +284,14 @@ function NoteCard({
       ) : (
         <div className="mt-3 flex items-center gap-1">
           {note.status === 'open' ? (
-            <Button size="sm" variant="outline" onClick={() => setResolving(true)}>
+            <Button size="sm" variant="outline" onClick={startResolving}>
               読み進めたらわかった
             </Button>
           ) : (
             <Button
               size="sm"
               variant="outline"
-              onClick={() => onUpdate({ status: 'open', understoodAt: undefined, understoodNote: undefined })}
+              onClick={() => onUpdate({ status: 'open' })}
             >
               まだわからないに戻す
             </Button>
@@ -284,11 +299,11 @@ function NoteCard({
           <Button
             size="sm"
             variant="ghost"
-            className={cn('ml-auto', confirmDelete && 'text-destructive')}
-            onClick={() => (confirmDelete ? onRemove() : setConfirmDelete(true))}
-            onBlur={() => setConfirmDelete(false)}
+            className={cn('ml-auto', mode === 'confirmDelete' && 'text-destructive')}
+            onClick={() => (mode === 'confirmDelete' ? onRemove() : setMode('confirmDelete'))}
+            onBlur={() => setMode('idle')}
           >
-            {confirmDelete ? 'もう一度押すと削除' : '削除'}
+            {mode === 'confirmDelete' ? 'もう一度押すと削除' : '削除'}
           </Button>
         </div>
       )}

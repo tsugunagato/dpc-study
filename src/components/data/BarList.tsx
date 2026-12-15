@@ -11,7 +11,7 @@ export function BarList({ items, max, caption }: { items: BarItem[]; max?: numbe
       <figcaption className="sr-only">{caption}</figcaption>
       <ul className="space-y-2.5">
         {items.map((it) => {
-          const w = it.value != null && top > 0 ? Math.max((it.value / top) * 100, 0.5) : 0
+          const w = it.value != null && top > 0 ? Math.min(100, Math.max((it.value / top) * 100, 0.5)) : 0
           return (
             <li key={it.key} title={`${it.label}：${it.display}`}>
               <div className="mb-1 flex items-baseline justify-between gap-2 text-[13px] leading-5">

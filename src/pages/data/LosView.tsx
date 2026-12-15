@@ -6,28 +6,31 @@ import { facilityTypes, mdcNames } from '@/content/mdc'
 import { Input } from '@/components/ui/input'
 import { BarList } from '@/components/data/BarList'
 import { DatasetSource, LoadError, Loading } from '@/components/data/DataState'
+import { normalizeSearch } from '@/lib/utils'
 
 const LIMIT = 30
-
-function normalize(s: string) {
-  return s.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
-}
 
 export function LosView() {
   const { data, error } = useDataset<TableDataset>('r6-los-by-dpc')
   const [q, setQ] = useState('')
   const dq = useDeferredValue(q)
+  const colIdx = useMemo(() => {
+    if (!data) return []
+    return facilityTypes.map((t) => ({
+      t,
+      count: data.columns.indexOf(`令和6年度 / ${t} / 件数`),
+      avg: data.columns.indexOf(`令和6年度 / ${t} / 平均値`),
+    }))
+  }, [data])
   const results = useMemo(() => {
     if (!data) return []
-    const nq = normalize(dq)
-    const hit = data.rows.filter(
-      (r) => !nq || normalize(String(r[0])).startsWith(nq) || normalize(String(r[1] ?? '')).includes(nq),
+    const nq = normalizeSearch(dq)
+    return data.rows.filter(
+      (r) => !nq || normalizeSearch(String(r[0])).startsWith(nq) || normalizeSearch(String(r[1] ?? '')).includes(nq),
     )
-    return hit
   }, [data, dq])
   if (error) return <LoadError message={error} />
   if (!data) return <Loading />
-  const idx = (t: string, m: '件数' | '平均値') => data.columns.indexOf(`令和6年度 / ${t} / ${m}`)
   return (
     <section>
       <p className="mb-3 text-[14px] leading-6 text-muted-foreground">
@@ -52,12 +55,15 @@ export function LosView() {
       <ul className="space-y-3">
         {results.slice(0, LIMIT).map((r) => {
           const code = String(r[0])
-          const items = facilityTypes.map((t) => ({
-            key: t,
-            label: `${t}（${fmtInt(r[idx(t, '件数')])}件）`,
-            value: (r[idx(t, '平均値')] as number | null) ?? null,
-            display: fmtDays(r[idx(t, '平均値')]),
-          }))
+          const items = colIdx.map(({ t, count, avg }) => {
+            const rawAvg = r[avg]
+            return {
+              key: t,
+              label: `${t}（${fmtInt(r[count])}件）`,
+              value: typeof rawAvg === 'number' ? rawAvg : null,
+              display: fmtDays(rawAvg),
+            }
+          })
           return (
             <li key={code} className="rounded-xl border bg-card p-3">
               <p className="font-mono text-[13px] text-muted-foreground">

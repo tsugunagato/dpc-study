@@ -1,11 +1,11 @@
+import { useCallback } from 'react'
 import { useStoredState } from './storage'
 import { chapters } from '@/content/chapters'
 import { questions } from '@/content/quiz'
+import type { Block } from '@/content/types'
 
-/** このアプリのビルドのもとになったコミット。メモに残し、読んだときの文面を git で再現できるようにする */
-export const APP_VERSION: string = __APP_COMMIT__
+const APP_VERSION: string = __APP_COMMIT__
 
-/** わからなかった理由。種類ごとに直し方が決まる */
 export const noteKinds = [
   { id: 'term', label: '用語がわからない' },
   { id: 'premise', label: '前提が抜けている' },
@@ -17,81 +17,142 @@ export const noteKinds = [
 export type NoteKind = (typeof noteKinds)[number]['id']
 export const kindLabel = (k?: NoteKind) => noteKinds.find((x) => x.id === k)?.label ?? '（種類なし）'
 
-/** 本文のどこへのメモか。文字列（前後の数文字つき）で位置を持つので、本文が変わっても追える */
-export type ChapterAnchor = {
+type ChapterAnchorBase = {
   type: 'chapter'
   chapterId: string
   sectionIndex: number
   sectionHeading: string
-  /** 節全体へのメモでは無い */
-  blockIndex?: number
-  blockType?: string
-  blockHash?: string
-  quote?: { exact: string; prefix: string; suffix: string }
 }
-export type QuizAnchor = { type: 'quiz'; questionId: string; chapterId: string }
+export type ChapterAnchor =
+  | (ChapterAnchorBase & {
+      blockIndex?: undefined
+      blockType?: undefined
+      blockHash?: undefined
+      quote?: undefined
+    })
+  | (ChapterAnchorBase & {
+      blockIndex: number
+      blockType: Block['type']
+      blockHash: string
+      quote?: { exact: string; prefix: string; suffix: string }
+    })
+type QuizAnchor = { type: 'quiz'; questionId: string; chapterId: string }
 export type NoteAnchor = ChapterAnchor | QuizAnchor
 
-/** open＝まだわからない、understood＝読み進めて自分でわかった。送ったかどうかは sentAt で持つ */
-export type NoteStatus = 'open' | 'understood'
-
-export type Note = {
+type NoteBase = {
   id: string
   createdAt: number
-  /** 記録したときに読んでいた版 */
   version: string
   anchor: NoteAnchor
   kind?: NoteKind
-  /** 「こう理解したけど合ってる？」 */
   memo: string
-  status: NoteStatus
-  /** まとめてコピー（または共有）した日時。未送信なら無い */
   sentAt?: number
-  understoodAt?: number
-  /** どこで・何でわかったか */
-  understoodNote?: string
 }
 
-export type NoteDraft = Pick<Note, 'anchor' | 'kind' | 'memo'>
+export type Note =
+  | (NoteBase & { status: 'open'; understoodAt?: undefined; understoodNote?: undefined })
+  | (NoteBase & { status: 'understood'; understoodAt: number; understoodNote?: string })
+
+type NoteDraft = Pick<NoteBase, 'anchor' | 'kind' | 'memo'>
+export type NotePatch =
+  | { status: 'open'; understoodAt?: undefined; understoodNote?: undefined }
+  | { status: 'understood'; understoodAt: number; understoodNote?: string }
+
+type SearchMiss = { q: string; at: number }
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null
+}
+
+function isValidAnchor(v: unknown): v is NoteAnchor {
+  if (!isRecord(v)) return false
+  if (v.type === 'quiz') return typeof v.questionId === 'string' && typeof v.chapterId === 'string'
+  if (v.type === 'chapter') {
+    return (
+      typeof v.chapterId === 'string' &&
+      typeof v.sectionIndex === 'number' &&
+      typeof v.sectionHeading === 'string'
+    )
+  }
+  return false
+}
+
+function parseNotes(raw: unknown): Note[] {
+  if (!Array.isArray(raw)) return []
+  return raw.filter(
+    (item): item is Note =>
+      isRecord(item) &&
+      typeof item.id === 'string' &&
+      typeof item.createdAt === 'number' &&
+      typeof item.version === 'string' &&
+      typeof item.memo === 'string' &&
+      (item.status === 'open' || item.status === 'understood') &&
+      isValidAnchor(item.anchor),
+  )
+}
+
+function parseSearchMisses(raw: unknown): SearchMiss[] {
+  if (!Array.isArray(raw)) return []
+  return raw.filter((item): item is SearchMiss => isRecord(item) && typeof item.q === 'string' && typeof item.at === 'number')
+}
 
 function newId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 }
 
 export function useNotes() {
-  const [notes, setNotes] = useStoredState<Note[]>('notes', [])
-  const add = (d: NoteDraft) => {
-    const note: Note = { ...d, id: newId(), createdAt: Date.now(), version: APP_VERSION, status: 'open' }
-    setNotes((prev) => [...prev, note])
-    return note
-  }
-  const update = (id: string, patch: Partial<Note>) =>
-    setNotes((prev) => prev.map((n) => (n.id === id ? { ...n, ...patch } : n)))
-  const remove = (id: string) => setNotes((prev) => prev.filter((n) => n.id !== id))
-  const markSent = (ids: string[]) =>
-    setNotes((prev) =>
-      prev.map((n) => (ids.includes(n.id) && !n.sentAt ? { ...n, sentAt: Date.now() } : n)),
-    )
+  const [notes, setNotes] = useStoredState<Note[]>('notes', [], parseNotes)
+  const add = useCallback(
+    (d: NoteDraft) => {
+      const note: Note = { ...d, id: newId(), createdAt: Date.now(), version: APP_VERSION, status: 'open' }
+      setNotes((prev) => [...prev, note])
+      return note
+    },
+    [setNotes],
+  )
+  const update = useCallback(
+    (id: string, patch: NotePatch) =>
+      setNotes((prev) =>
+        prev.map((n): Note => {
+          if (n.id !== id) return n
+          const base: NoteBase = {
+            id: n.id,
+            createdAt: n.createdAt,
+            version: n.version,
+            anchor: n.anchor,
+            kind: n.kind,
+            memo: n.memo,
+            sentAt: n.sentAt,
+          }
+          return patch.status === 'open'
+            ? { ...base, status: 'open' }
+            : { ...base, status: 'understood', understoodAt: patch.understoodAt, understoodNote: patch.understoodNote }
+        }),
+      ),
+    [setNotes],
+  )
+  const remove = useCallback((id: string) => setNotes((prev) => prev.filter((n) => n.id !== id)), [setNotes])
+  const markSent = useCallback(
+    (ids: string[]) =>
+      setNotes((prev) =>
+        prev.map((n) => (ids.includes(n.id) && !n.sentAt ? { ...n, sentAt: Date.now() } : n)),
+      ),
+    [setNotes],
+  )
   return { notes, add, update, remove, markSent }
 }
 
-export type SearchMiss = { q: string; at: number }
-
-/** 「調べる」で1件も見つからなかった言葉。解説が足りない用語の候補 */
 export function useSearchMisses() {
-  const [misses, setMisses] = useStoredState<SearchMiss[]>('search-misses', [])
-  const add = (q: string) =>
-    setMisses((prev) => [...prev.filter((m) => m.q !== q), { q, at: Date.now() }].slice(-100))
-  const remove = (q: string) => setMisses((prev) => prev.filter((m) => m.q !== q))
-  const clear = () => setMisses([])
-  return { misses, add, remove, clear }
+  const [misses, setMisses] = useStoredState<SearchMiss[]>('search-misses', [], parseSearchMisses)
+  const add = useCallback(
+    (q: string) => setMisses((prev) => [...prev.filter((m) => m.q !== q), { q, at: Date.now() }].slice(-100)),
+    [setMisses],
+  )
+  const remove = useCallback((q: string) => setMisses((prev) => prev.filter((m) => m.q !== q)), [setMisses])
+  return { misses, add, remove }
 }
 
-/* ------------------------------------------------------------------ */
-/* 表示用                                                               */
-/* ------------------------------------------------------------------ */
-
-export function chapterLabel(chapterId: string) {
+function chapterLabel(chapterId: string) {
   const i = chapters.findIndex((c) => c.id === chapterId)
   return i < 0 ? chapterId : `第${i + 1}章 ${chapters[i].title}`
 }
@@ -106,26 +167,13 @@ export function placeLabel(a: NoteAnchor) {
 
 const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n) + '…' : s)
 
-const fmtDate = (t: number) => {
+export function fmtDate(t: number) {
   const d = new Date(t)
   const p = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
 }
-export { fmtDate }
 
-/* ------------------------------------------------------------------ */
-/* まとめてコピーする文面                                                */
-/* ------------------------------------------------------------------ */
-
-/**
- * Claude との会話に貼る文面。前半は人が読む Markdown、最後に機械が読む JSON を付ける。
- * /brushup はこの JSON を scripts/notes_locate.mjs に渡して、今の本文の位置に合わせる。
- */
-export function notesToMarkdown(
-  notes: Note[],
-  misses: SearchMiss[],
-  wrongQuizIds: string[],
-): string {
+export function notesToMarkdown(notes: Note[], misses: SearchMiss[], wrongQuizIds: string[]): string {
   const out: string[] = []
   out.push('# わからないメモ（dpc-study）', '')
   out.push(`書き出し: ${fmtDate(Date.now())} ／ アプリの版: ${APP_VERSION}`, '')
@@ -136,8 +184,11 @@ export function notesToMarkdown(
     if (n.anchor.type === 'chapter') {
       const q = n.anchor.quote
       if (q) out.push(`- 箇所: 「…${q.prefix}【${q.exact}】${q.suffix}…」`)
-      else out.push(`- 箇所: ${n.anchor.blockType ? `${n.anchor.blockType === 'figure' ? '図' : n.anchor.blockType === 'table' ? '表' : '段落'}の全体` : '節全体'}`)
-      if (n.anchor.blockType) out.push(`- 段落: ${n.anchor.blockType}（節内 ${n.anchor.blockIndex! + 1} 番目）`)
+      else
+        out.push(
+          `- 箇所: ${n.anchor.blockType ? `${n.anchor.blockType === 'figure' ? '図' : n.anchor.blockType === 'table' ? '表' : '段落'}の全体` : '節全体'}`,
+        )
+      if (n.anchor.blockType) out.push(`- 段落: ${n.anchor.blockType}（節内 ${n.anchor.blockIndex + 1} 番目）`)
     }
     if (n.memo) out.push(`- 自分の理解: ${n.memo}`)
     if (n.status === 'understood') out.push(`- 読み進めたらわかった${n.understoodNote ? `: ${n.understoodNote}` : ''}`)

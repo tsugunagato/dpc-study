@@ -16,8 +16,18 @@ const views = [
   { id: 'keisu', label: '係数' },
 ] as const
 
+type DataTab = (typeof views)[number]['id']
+
+function isDataTab(v: unknown): v is DataTab {
+  return typeof v === 'string' && views.some((x) => x.id === v)
+}
+
+function parseDataTab(raw: unknown): DataTab {
+  return isDataTab(raw) ? raw : 'mdc'
+}
+
 export function DataPage() {
-  const [tab, setTab] = useStoredState<string>('data-tab', 'mdc')
+  const [tab, setTab] = useStoredState<DataTab>('data-tab', 'mdc', parseDataTab)
   const r6 = getSource('r6Results')
   return (
     <>
@@ -25,7 +35,7 @@ export function DataPage() {
         title="データを見る"
         lead="令和6年度「退院患者調査」の公開集計を、スマホで見やすくしたビューアです。元のExcelから必要な列だけを抜き出しています。"
       />
-      <Tabs value={tab} onValueChange={setTab}>
+      <Tabs value={tab} onValueChange={(v) => { if (isDataTab(v)) setTab(v) }}>
         <TabsList className="mb-4 w-full">
           {views.map((v) => (
             <TabsTrigger key={v.id} value={v.id} className="px-1 text-[12px]">

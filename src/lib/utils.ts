@@ -1,2 +1,11 @@
-// クラス名を条件つきでつなぐ。同じ性質のクラスを重ねないように書く（上書きは呼び出し側で ! を付ける）
-export { clsx as cn } from 'clsx'
+import { clsx } from 'clsx'
+
+export const cn = clsx
+
+export function normalizeSearch(s: string): string {
+  return s
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+    .replace(/\s+/g, '')
+}

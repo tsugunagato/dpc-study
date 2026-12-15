@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Chips } from '@/components/data/Chips'
 import { DatasetSource, LoadError, Loading } from '@/components/data/DataState'
+import { normalizeSearch } from '@/lib/utils'
 
 type Keisu = TableDataset & { kino1: [string, number][] }
 
@@ -17,12 +18,10 @@ const groupName: Record<string, string> = {
   別表第三: 'DPC標準病院群',
 }
 const f4 = (v: unknown) => (typeof v === 'number' ? v.toFixed(4) : '—')
+const num = (v: string | number | null | undefined) => (typeof v === 'number' ? v : 0)
 
-function normalize(s: string) {
-  return s.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
-}
-
-function quantiles(values: number[]) {
+function quantiles(values: number[]): { min: number | null; median: number | null; max: number | null } {
+  if (values.length === 0) return { min: null, median: null, max: null }
   const v = [...values].sort((a, b) => a - b)
   const q = (p: number) => v[Math.min(v.length - 1, Math.floor(p * (v.length - 1)))]
   return { min: v[0], median: q(0.5), max: v[v.length - 1] }
@@ -33,21 +32,25 @@ export function KeisuView() {
   const [q, setQ] = useState('')
   const [table, setTable] = useState<(typeof tables)[number]>('すべて')
   const dq = useDeferredValue(q)
+  const stats = useMemo(() => {
+    if (!data) return []
+    return (['別表第一', '別表第二', '別表第三'] as const).map((t) => {
+      const rows = data.rows.filter((r) => r[0] === t)
+      const values = rows.map((r) => r[5]).filter((v): v is number => typeof v === 'number')
+      return { t, n: rows.length, k2: quantiles(values) }
+    })
+  }, [data])
   const results = useMemo(() => {
     if (!data) return []
-    const nq = normalize(dq)
+    const nq = normalizeSearch(dq)
     return data.rows.filter(
       (r) =>
         (table === 'すべて' || r[0] === table) &&
-        (!nq || normalize(String(r[3])).includes(nq) || normalize(String(r[2])).includes(nq)),
+        (!nq || normalizeSearch(String(r[3])).includes(nq) || normalizeSearch(String(r[2])).includes(nq)),
     )
   }, [data, dq, table])
   if (error) return <LoadError message={error} />
   if (!data) return <Loading />
-  const stats = (['別表第一', '別表第二', '別表第三'] as const).map((t) => {
-    const rows = data.rows.filter((r) => r[0] === t)
-    return { t, n: rows.length, k2: quantiles(rows.map((r) => r[5] as number)) }
-  })
   return (
     <section>
       <p className="mb-3 text-[14px] leading-6 text-muted-foreground">
@@ -100,7 +103,7 @@ export function KeisuView() {
       </p>
       <ul className="space-y-2">
         {results.slice(0, LIMIT).map((r) => {
-          const partial = (r[4] as number) + (r[5] as number) + (r[6] as number) + (r[7] as number)
+          const partial = num(r[4]) + num(r[5]) + num(r[6]) + num(r[7])
           return (
             <li key={String(r[1])} className="rounded-xl border bg-card p-3">
               <div className="mb-1 flex flex-wrap items-center gap-1.5">

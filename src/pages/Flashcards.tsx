@@ -60,7 +60,16 @@ export function Flashcards() {
         <div className="rounded-xl border p-8 text-center text-sm text-muted-foreground">
           未習得の用語はありません。
           <div className="mt-3">
-            <Button variant="outline" size="sm" onClick={clear}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                clear()
+                setSeed((s) => s + 1)
+                setIndex(0)
+                setFlipped(false)
+              }}
+            >
               「覚えた」をリセット
             </Button>
           </div>

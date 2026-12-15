@@ -54,4 +54,4 @@ function Button({
   return <button {...own}>{children}</button>
 }
 
-export { Button, buttonVariants }
+export { Button }

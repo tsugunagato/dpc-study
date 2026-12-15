@@ -6,30 +6,52 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { offsetIn } from './textRange'
 
-/** 記録画面に渡す内容 */
 export type NoteTarget = { anchor: NoteAnchor; presetKind?: NoteKind }
 
 const OpenNote = createContext<((t: NoteTarget) => void) | null>(null)
 
-/** 記録画面を開く関数。NoteCaptureProvider の外では null */
 export const useOpenNote = () => useContext(OpenNote)
 
-/** 本文の段落に付ける印。選んだ文字列から、どの章・節・段落かを割り出すのに使う */
 export const ANCHOR_ATTR = 'data-note-anchor'
+
+type BlockChapterAnchor = Extract<ChapterAnchor, { blockIndex: number }>
+
+export function parseAnchorAttr(el: Element): BlockChapterAnchor | null {
+  const raw = el.getAttribute(ANCHOR_ATTR)
+  if (!raw) return null
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      (parsed as Record<string, unknown>).type === 'chapter' &&
+      typeof (parsed as Record<string, unknown>).chapterId === 'string' &&
+      typeof (parsed as Record<string, unknown>).sectionIndex === 'number' &&
+      typeof (parsed as Record<string, unknown>).sectionHeading === 'string' &&
+      typeof (parsed as Record<string, unknown>).blockIndex === 'number' &&
+      typeof (parsed as Record<string, unknown>).blockType === 'string' &&
+      typeof (parsed as Record<string, unknown>).blockHash === 'string'
+    ) {
+      return parsed as BlockChapterAnchor
+    }
+  } catch {
+    return null
+  }
+  return null
+}
 
 const QUOTE_MAX = 300
 const AROUND = 16
 
-/** 選んだ範囲から、メモの位置を作る（本文の段落の中でなければ null） */
 function targetFromRange(range: Range): NoteTarget | null {
   const startEl =
     range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement
   const block = startEl?.closest(`[${ANCHOR_ATTR}]`)
   if (!block) return null
-  const base = JSON.parse(block.getAttribute(ANCHOR_ATTR)!) as ChapterAnchor
+  const base = parseAnchorAttr(block)
+  if (!base) return null
   const full = block.textContent ?? ''
   let start = offsetIn(block, range.startContainer, range.startOffset)
-  // 段落の外まで選んでいたら、この段落の終わりで切る
   let end = Math.min(full.length, start + range.toString().length)
   while (start < end && /\s/.test(full[start])) start++
   while (end > start && /\s/.test(full[end - 1])) end--
@@ -55,14 +77,12 @@ export function NoteCaptureProvider({ children }: { children: ReactNode }) {
   const clearTimer = useRef<number | undefined>(undefined)
   const savedTimer = useRef<number | undefined>(undefined)
 
-  // 文字を選ぶと、画面の下に「ここがわからない」を出す
   useEffect(() => {
     const onChange = () => {
       const sel = document.getSelection()
       const t = sel && !sel.isCollapsed && sel.rangeCount > 0 ? targetFromRange(sel.getRangeAt(0)) : null
       window.clearTimeout(clearTimer.current)
       if (t) setFromSelection(t)
-      // ボタンを押した瞬間に選択が外れても押せるよう、少し待ってから消す
       else clearTimer.current = window.setTimeout(() => setFromSelection(null), 700)
     }
     document.addEventListener('selectionchange', onChange)
@@ -112,46 +132,38 @@ export function NoteCaptureProvider({ children }: { children: ReactNode }) {
           </p>
         </div>
       )}
-      <NoteSheet
-        target={target}
-        onClose={() => setTarget(null)}
-        onSave={(kind, memo) => {
-          if (!target) return
-          add({ anchor: target.anchor, kind, memo })
-          setTarget(null)
-          setSaved(true)
-          window.clearTimeout(savedTimer.current)
-          savedTimer.current = window.setTimeout(() => setSaved(false), 4000)
-        }}
-      />
+      {target && (
+        <NoteSheet
+          target={target}
+          onClose={() => setTarget(null)}
+          onSave={(kind, memo) => {
+            add({ anchor: target.anchor, kind, memo })
+            setTarget(null)
+            setSaved(true)
+            window.clearTimeout(savedTimer.current)
+            savedTimer.current = window.setTimeout(() => setSaved(false), 4000)
+          }}
+        />
+      )}
     </OpenNote.Provider>
   )
 }
 
-/** 記録画面。種類を選ぶだけで保存でき、自分の理解は任意 */
 function NoteSheet({
   target,
   onClose,
   onSave,
 }: {
-  target: NoteTarget | null
+  target: NoteTarget
   onClose: () => void
   onSave: (kind: NoteKind | undefined, memo: string) => void
 }) {
-  const [kind, setKind] = useState<NoteKind | undefined>(undefined)
+  const [kind, setKind] = useState<NoteKind | undefined>(target.presetKind)
   const [memo, setMemo] = useState('')
-  // 開くたびに入力を初期化する
-  const [lastTarget, setLastTarget] = useState(target)
-  if (target !== lastTarget) {
-    setLastTarget(target)
-    setKind(target?.presetKind)
-    setMemo('')
-  }
-  const quote = target?.anchor.type === 'chapter' ? target.anchor.quote : undefined
+  const quote = target.anchor.type === 'chapter' ? target.anchor.quote : undefined
   const canSave = !!kind || memo.trim().length > 0
   const id = useId()
 
-  if (!target) return null
   return (
     <Modal onClose={onClose} aria-labelledby={`${id}t`} aria-describedby={`${id}d`}>
       <h2 id={`${id}t`} className="text-[17px] font-bold">わからないところを記録</h2>
@@ -210,26 +222,19 @@ function NoteSheet({
   )
 }
 
-/**
- * 記録画面の入れ物。<dialog> を showModal で開き、後ろの画面を操作できなくする。
- * <dialog> 自体は透明で、暗い背景と白い枠は中の div で描く。
- * 開いた直後は入力欄ではなく <dialog> 自体にフォーカスを置く（スマホのキーボードで画面が隠れないように）。
- * Esc で閉じると close が届く。閉じると、開く前にフォーカスがあった場所へ戻る
- */
 function Modal({ onClose, children, ...props }: ComponentProps<'dialog'> & { onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
-    const dialog = ref.current!
+    const dialog = ref.current
+    if (!dialog) return
     const body = document.body.style
-    // 後ろの画面がスクロールしないようにし、スクロールバーが消えた分だけ右をあけてずれを防ぐ
     const gap = innerWidth - document.documentElement.clientWidth
     body.overflow = 'hidden'
     if (gap) body.marginRight = `${gap}px`
     dialog.showModal()
-    // showModal は最初のボタンにフォーカスを置くので、<dialog> 自体に移す
     dialog.focus()
     return () => {
-      dialog.close()
+      if (dialog.open) dialog.close()
       body.overflow = body.marginRight = ''
     }
   }, [])
@@ -242,7 +247,6 @@ function Modal({ onClose, children, ...props }: ComponentProps<'dialog'> & { onC
       className="bg-transparent text-inherit outline-none select-auto backdrop:bg-transparent"
     >
       <div className="fixed inset-0 z-40 bg-black/35 note-fade-in" onClick={onClose} />
-      {/* キーボードに隠れないよう、画面の上寄りに出す */}
       <div className="fixed inset-x-3 top-[6dvh] z-50 mx-auto max-h-[88dvh] max-w-lg overflow-y-auto rounded-xl border bg-card p-4 shadow-xl note-zoom-in">
         {children}
       </div>

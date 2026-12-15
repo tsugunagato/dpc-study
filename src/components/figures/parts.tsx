@@ -7,12 +7,18 @@ import { cn } from '@/lib/utils'
  */
 export type Tone = 1 | 2 | 3 | 'g' | 'c1' | 'c2'
 
-// c1・c2 は14桁コードの図だけで使う別の配色（同じ章のほかの図と色の意味が重ならないように）
-export const fill = (t: Tone) =>
-  t === 'g' ? 'var(--fig-g1)' : typeof t === 'string' ? `var(--fig-${t}s)` : `var(--fig-l${t}s)`
-export const stroke = (t: Tone) => (t === 'g' ? 'var(--fig-g2)' : typeof t === 'string' ? `var(--fig-${t})` : `var(--fig-l${t})`)
-export const ink = (t: Tone) =>
-  t === 'g' ? 'var(--foreground)' : typeof t === 'string' ? `var(--fig-${t.replace('c', 'ct')})` : `var(--fig-t${t})`
+const TONE_STYLE: Record<Tone, { fill: string; stroke: string; ink: string }> = {
+  1: { fill: 'var(--fig-l1s)', stroke: 'var(--fig-l1)', ink: 'var(--fig-t1)' },
+  2: { fill: 'var(--fig-l2s)', stroke: 'var(--fig-l2)', ink: 'var(--fig-t2)' },
+  3: { fill: 'var(--fig-l3s)', stroke: 'var(--fig-l3)', ink: 'var(--fig-t3)' },
+  g: { fill: 'var(--fig-g1)', stroke: 'var(--fig-g2)', ink: 'var(--foreground)' },
+  c1: { fill: 'var(--fig-c1s)', stroke: 'var(--fig-c1)', ink: 'var(--fig-ct1)' },
+  c2: { fill: 'var(--fig-c2s)', stroke: 'var(--fig-c2)', ink: 'var(--fig-ct2)' },
+}
+
+export const fill = (t: Tone) => TONE_STYLE[t].fill
+export const stroke = (t: Tone) => TONE_STYLE[t].stroke
+export const ink = (t: Tone) => TONE_STYLE[t].ink
 
 /** SVG の外枠。幅いっぱいに伸び、文字は viewBox に合わせて縮む */
 export function Svg({ w, h, label, children }: { w: number; h: number; label: string; children: ReactNode }) {

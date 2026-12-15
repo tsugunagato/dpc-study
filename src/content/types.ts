@@ -115,7 +115,7 @@ export type ChapterId =
   | 'bed'
   | 'ndb'
 
-export type Section = {
+type Section = {
   heading: string
   blocks: Block[]
 }

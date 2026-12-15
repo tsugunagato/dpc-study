@@ -5,29 +5,38 @@ import { useDataset, fmtInt, type TableDataset } from '@/lib/dataset'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { DatasetSource, LoadError, Loading } from '@/components/data/DataState'
+import { normalizeSearch } from '@/lib/utils'
 
 const LIMIT = 50
-
-function normalize(s: string) {
-  return s.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
-}
 
 export function FacilityView() {
   const { data, error } = useDataset<TableDataset>('r6-facilities')
   const [q, setQ] = useState('')
   const [pref, setPref] = useState('すべて')
   const dq = useDeferredValue(q)
+  const cols = useMemo(() => {
+    const idx = (name: string) => data?.columns.indexOf(name) ?? -1
+    return {
+      pref: idx('都道府県'),
+      group: idx('病院類型'),
+      name: idx('施設名'),
+      dpcBeds: idx('DPC算定病床数'),
+      fee: idx('DPC算定病床の入院基本料'),
+      totalBeds: idx('病床総数'),
+      months: idx('提出月数'),
+      kokuji: idx('告示番号'),
+    }
+  }, [data])
   const prefs = useMemo(() => (data ? ['すべて', ...new Set(data.rows.map((r) => String(r[1])))] : []), [data])
   const results = useMemo(() => {
     if (!data) return []
-    const nq = normalize(dq)
+    const nq = normalizeSearch(dq)
     return data.rows.filter(
-      (r) => (pref === 'すべて' || r[1] === pref) && (!nq || normalize(String(r[2])).includes(nq)),
+      (r) => (pref === 'すべて' || r[1] === pref) && (!nq || normalizeSearch(String(r[2])).includes(nq)),
     )
   }, [data, dq, pref])
   if (error) return <LoadError message={error} />
   if (!data) return <Loading />
-  const c = (name: string) => data.columns.indexOf(name)
   return (
     <section>
       <p className="mb-3 text-[14px] leading-6 text-muted-foreground">
@@ -65,23 +74,23 @@ export function FacilityView() {
         {results.slice(0, LIMIT).map((r) => (
           <li key={String(r[0])} className="rounded-xl border bg-card p-3">
             <div className="mb-1 flex flex-wrap items-center gap-1.5">
-              <Badge variant="secondary" className="text-xs font-medium whitespace-nowrap">{r[c('都道府県')]}</Badge>
+              <Badge variant="secondary" className="text-xs font-medium whitespace-nowrap">{r[cols.pref]}</Badge>
               <Badge variant="outline" className="text-xs font-normal whitespace-nowrap">
-                {r[c('病院類型')]}
+                {r[cols.group]}
               </Badge>
             </div>
-            <p className="text-[15px] leading-6 font-semibold">{r[c('施設名')]}</p>
+            <p className="text-[15px] leading-6 font-semibold">{r[cols.name]}</p>
             <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-[12px] leading-5">
               <dt className="text-muted-foreground">DPC算定病床数</dt>
-              <dd className="text-right tabular-nums">{fmtInt(r[c('DPC算定病床数')])}床</dd>
+              <dd className="text-right tabular-nums">{fmtInt(r[cols.dpcBeds])}床</dd>
               <dt className="text-muted-foreground">入院基本料</dt>
-              <dd className="text-right">{r[c('DPC算定病床の入院基本料')] ?? '—'}</dd>
+              <dd className="text-right">{r[cols.fee] ?? '—'}</dd>
               <dt className="text-muted-foreground">病床総数</dt>
-              <dd className="text-right tabular-nums">{fmtInt(r[c('病床総数')])}床</dd>
+              <dd className="text-right tabular-nums">{fmtInt(r[cols.totalBeds])}床</dd>
               <dt className="text-muted-foreground">様式1の提出月数</dt>
-              <dd className="text-right tabular-nums">{fmtInt(r[c('提出月数')])}か月</dd>
+              <dd className="text-right tabular-nums">{fmtInt(r[cols.months])}か月</dd>
               <dt className="text-muted-foreground">告示番号</dt>
-              <dd className="text-right font-mono">{r[c('告示番号')]}</dd>
+              <dd className="text-right font-mono">{r[cols.kokuji]}</dd>
             </dl>
           </li>
         ))}

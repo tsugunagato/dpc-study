@@ -1,8 +1,11 @@
 import { useLayoutEffect } from 'react'
 import { useStoredState } from './storage'
 
-/** 外観。system＝端末の設定に合わせる */
-export type Theme = 'system' | 'light' | 'dark'
+type Theme = 'system' | 'light' | 'dark'
+
+function parseTheme(raw: unknown): Theme {
+  return raw === 'light' || raw === 'dark' || raw === 'system' ? raw : 'system'
+}
 
 export const themeLabel: Record<Theme, string> = {
   system: '端末に合わせる',
@@ -20,7 +23,7 @@ function apply(theme: Theme) {
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useStoredState<Theme>('theme', 'system')
+  const [theme, setTheme] = useStoredState<Theme>('theme', 'system', parseTheme)
   // 描画前に .dark を切り替え、ボタンの表示と配色が1フレームずれないようにする
   useLayoutEffect(() => {
     apply(theme)

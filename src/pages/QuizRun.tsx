@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Check, ChevronRight, MessageCircleQuestion, RotateCcw, X } from 'lucide-react'
 import { useOpenNote } from '@/components/notes/NoteCapture'
 import { questions, quizChapters } from '@/content/quiz'
-import type { QuizChapterId } from '@/content/types'
 import { href } from '@/lib/router'
 import { useQuizProgress } from '@/lib/progress'
 import { PageHeader } from '@/components/PageHeader'
@@ -174,5 +173,3 @@ export function QuizRun({ chapter }: { chapter: string }) {
     </div>
   )
 }
-
-export type { QuizChapterId }

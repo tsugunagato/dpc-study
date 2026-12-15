@@ -9,7 +9,7 @@ export function offsetIn(el: Element, node: Node, offset: number): number {
 }
 
 /** el の中で start〜end 文字目にあたる Range を作る */
-export function rangeAt(el: Element, start: number, end: number): Range | null {
+function rangeAt(el: Element, start: number, end: number): Range | null {
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
   const range = document.createRange()
   let pos = 0

@@ -8,12 +8,27 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { DatasetSource, LoadError, Loading } from '@/components/data/DataState'
 import { SourceList } from '@/components/SourceList'
-import { cn } from '@/lib/utils'
+import { normalizeSearch } from '@/lib/utils'
 
 type Def = Record<string, Record<string, [string, string][]>>
+type TensuRow = [
+  code: string,
+  disease: string | null,
+  ope: string | null,
+  proc1: string | null,
+  proc2: string | null,
+  fuku: string | null,
+  severity: string | null,
+  day1: number | null,
+  day2: number | null,
+  day3: number | null,
+  pt1: number | null,
+  pt2: number | null,
+  pt3: number | null,
+]
 type Tensu = DatasetMeta & {
   codeColumns: string[]
-  codes: [string, ...(string | number | null)[]][]
+  codes: TensuRow[]
   mdc: Record<string, string>
   bunrui: Record<string, string>
   ope: Def
@@ -24,23 +39,18 @@ type Tensu = DatasetMeta & {
   age: Record<string, Record<string, string>>
 }
 
-/** 14桁の区切り（コーディングテキスト 図表２） */
 const parts = [
-  { from: 0, to: 6, label: '疾患コード', layer: '1層目' },
-  { from: 6, to: 7, label: '病態等分類', layer: '3層目' },
-  { from: 7, to: 8, label: '年齢・出生時体重等', layer: '3層目' },
-  { from: 8, to: 10, label: '手術', layer: '2層目' },
-  { from: 10, to: 11, label: '手術・処置等1', layer: '3層目' },
-  { from: 11, to: 12, label: '手術・処置等2', layer: '3層目' },
-  { from: 12, to: 13, label: '副傷病', layer: '3層目' },
-  { from: 13, to: 14, label: '重症度等', layer: '3層目' },
+  { id: 'disease', from: 0, to: 6, label: '疾患コード', layer: '1層目' },
+  { id: 'patho', from: 6, to: 7, label: '病態等分類', layer: '3層目' },
+  { id: 'age', from: 7, to: 8, label: '年齢・出生時体重等', layer: '3層目' },
+  { id: 'ope', from: 8, to: 10, label: '手術', layer: '2層目' },
+  { id: 'proc1', from: 10, to: 11, label: '手術・処置等1', layer: '3層目' },
+  { id: 'proc2', from: 11, to: 12, label: '手術・処置等2', layer: '3層目' },
+  { id: 'fuku', from: 12, to: 13, label: '副傷病', layer: '3層目' },
+  { id: 'severity', from: 13, to: 14, label: '重症度等', layer: '3層目' },
 ] as const
 
 const SHOW = 6
-
-function normalize(s: string) {
-  return s.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
-}
 
 function DefList({ items }: { items?: [string, string][] }) {
   const [open, setOpen] = useState(false)
@@ -69,39 +79,40 @@ function Decoded({ code, t }: { code: string; t: Tensu }) {
   const row = t.codes.find((c) => c[0] === code)
   const mdc6 = code.slice(0, 6)
   const v = (i: number, j: number) => code.slice(i, j)
-  const named = (i: number) => (row ? (row[i] as string | null) : null)
   const meaning = (p: (typeof parts)[number]): { text: string; list?: [string, string][] } => {
     const value = v(p.from, p.to)
     if (/^x+$/.test(value)) return { text: '該当する項目なし（x）' }
-    switch (p.label) {
-      case '疾患コード':
+    switch (p.id) {
+      case 'disease':
         return {
           text: `MDC${value.slice(0, 2)} ${t.mdc[value.slice(0, 2)] ?? '（不明）'} ／ ${t.bunrui[value] ?? '分類名が見つかりません'}`,
         }
-      case '手術':
+      case 'ope':
         if (value === '99') return { text: '手術なし' }
-        return { text: named(2) ?? (value === '97' ? 'その他の手術あり' : `値 ${value}`), list: t.ope[mdc6]?.[value] }
-      case '手術・処置等1':
+        return { text: row?.[2] ?? (value === '97' ? 'その他の手術あり' : `値 ${value}`), list: t.ope[mdc6]?.[value] }
+      case 'proc1':
         if (value === '0') return { text: 'なし' }
-        return { text: named(3) ?? `値 ${value}`, list: t.proc1[mdc6]?.[value] }
-      case '手術・処置等2':
+        return { text: row?.[3] ?? `値 ${value}`, list: t.proc1[mdc6]?.[value] }
+      case 'proc2':
         if (value === '0') return { text: 'なし' }
-        return { text: named(4) ?? `値 ${value}`, list: t.proc2[mdc6]?.[value] }
-      case '副傷病':
+        return { text: row?.[4] ?? `値 ${value}`, list: t.proc2[mdc6]?.[value] }
+      case 'fuku':
         if (value === '0') return { text: 'なし' }
-        return { text: named(5) ?? `値 ${value}（あり）`, list: t.fuku[mdc6]?.[value] }
-      case '病態等分類':
+        return { text: row?.[5] ?? `値 ${value}（あり）`, list: t.fuku[mdc6]?.[value] }
+      case 'patho':
         return { text: t.patho[mdc6]?.[value] ?? `値 ${value}` }
-      case '年齢・出生時体重等':
+      case 'age':
         return { text: t.age[mdc6]?.[value] ?? `値 ${value}` }
-      case '重症度等':
-        return { text: named(6) ?? `値 ${value}` }
-      default:
-        return { text: `値 ${value}（意味は分類ごとに電子点数表で定義）` }
+      case 'severity':
+        return { text: row?.[6] ?? `値 ${value}` }
+      default: {
+        const _exhaustive: never = p
+        return _exhaustive
+      }
     }
   }
-  const days = row ? (row.slice(7, 10) as (number | null)[]) : []
-  const points = row ? (row.slice(10, 13) as (number | null)[]) : []
+  const days = row ? [row[7], row[8], row[9]] : []
+  const points = row ? [row[10], row[11], row[12]] : []
   return (
     <div>
       <div className="mb-4 flex flex-wrap gap-1 font-mono text-[15px]" aria-label="14桁の区切り">
@@ -197,10 +208,10 @@ export function DecodePage() {
   const code = /^[0-9a-z]{14}$/i.test(q.trim()) ? q.trim().toLowerCase().replace(/[a-z]/g, (c) => (c === 'x' ? 'x' : c.toUpperCase())) : null
   const candidates = useMemo(() => {
     if (!data || code) return []
-    const nq = normalize(dq)
+    const nq = normalizeSearch(dq)
     if (!nq) return []
     return data.codes.filter(
-      (c) => normalize(c[0]).startsWith(nq) || normalize([c[1], c[2], c[3], c[4]].filter(Boolean).join(' ')).includes(nq),
+      (c) => normalizeSearch(c[0]).startsWith(nq) || normalizeSearch([c[1], c[2], c[3], c[4]].filter(Boolean).join(' ')).includes(nq),
     )
   }, [data, dq, code])
 
@@ -255,7 +266,7 @@ export function DecodePage() {
           <ul className="divide-y rounded-xl border bg-card">
             {candidates.slice(0, 30).map((c) => (
               <li key={c[0]}>
-                <button type="button" onClick={() => setQ(c[0])} className={cn('w-full px-3 py-2 text-left hover:bg-accent')}>
+                <button type="button" onClick={() => setQ(c[0])} className="w-full px-3 py-2 text-left hover:bg-accent">
                   <span className="block font-mono text-[13px] text-primary">{c[0]}</span>
                   <span className="block text-[13px] leading-5">
                     {[c[1], c[2] && `手術${c[2]}`, c[3] && `処置等1 ${c[3]}`, c[4] && `処置等2 ${c[4]}`].filter(Boolean).join('　')}

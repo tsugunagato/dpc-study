@@ -36,11 +36,22 @@ function List({ items }: { items: string[] }) {
 
 export function FileDetail({ id }: { id: string }) {
   const f = getDataFile(id)
-  const [cols, setCols] = useState<ColumnSet>()
+  const [colsState, setColsState] = useState<
+    { status: 'loading' } | { status: 'ready'; data?: ColumnSet } | { status: 'error' }
+  >({ status: 'loading' })
   useEffect(() => {
-    loadColumns().then((all) => setCols(all[id]))
-  }, [id])
+    if (!f) return
+    let alive = true
+    loadColumns().then(
+      (all) => alive && setColsState({ status: 'ready', data: all[id] }),
+      () => alive && setColsState({ status: 'error' }),
+    )
+    return () => {
+      alive = false
+    }
+  }, [id, f])
   if (!f) return <NotFound />
+  const cols = colsState.status === 'ready' ? colsState.data : undefined
   const related = joins.filter((j) => j.files.includes(f.id))
   return (
     <article>
@@ -99,13 +110,19 @@ export function FileDetail({ id }: { id: string }) {
         <TabsContent value="columns" className="pt-3">
           <h2 className="mb-2 text-base font-bold">項目一覧（実施説明資料から転記）</h2>
           {f.columnsNote && <p className="mb-2 text-sm leading-6 text-muted-foreground">{f.columnsNote}</p>}
-          <ColumnTable rows={cols?.columns ?? []} />
-          {cols?.extra.map((t) => (
-            <div key={t.title} className="mt-6">
-              <h3 className="mb-2 text-[15px] font-bold">{t.title}</h3>
-              <ColumnTable rows={t.rows} />
-            </div>
-          ))}
+          {colsState.status === 'error' ? (
+            <p className="rounded-lg border p-3 text-sm text-destructive">項目一覧を読み込めませんでした。</p>
+          ) : (
+            <>
+              <ColumnTable rows={cols?.columns ?? []} />
+              {cols?.extra.map((t) => (
+                <div key={t.title} className="mt-6">
+                  <h3 className="mb-2 text-[15px] font-bold">{t.title}</h3>
+                  <ColumnTable rows={t.rows} />
+                </div>
+              ))}
+            </>
+          )}
         </TabsContent>
       </Tabs>
 

@@ -23,8 +23,10 @@ export function BottomNav({ path }: { path: string }) {
             <li key={to}>
               <a
                 href={tabHref(to, active)}
-                onClick={() => {
-                  if (!active) prepareTabRestore(to)
+                onClick={(e) => {
+                  if (!active && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                    prepareTabRestore(to)
+                  }
                 }}
                 aria-current={active ? 'page' : undefined}
                 className={cn(

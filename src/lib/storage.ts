@@ -1,54 +1,80 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 const PREFIX = 'dpc-study:'
-/** 同じ画面の別の部品にも書き換えを知らせる（storage イベントは別のタブにしか届かない） */
-const LOCAL_EVENT = 'dpc-study-storage'
 
-function read<T>(key: string, fallback: T): T {
+const memory = new Map<string, unknown>()
+const listeners = new Map<string, Set<() => void>>()
+
+function notify(key: string) {
+  const subs = listeners.get(key)
+  if (!subs) return
+  for (const fn of subs) fn()
+}
+
+function readStorage<T>(key: string, fallback: T, parse?: (raw: unknown) => T): T {
   try {
     const raw = window.localStorage.getItem(PREFIX + key)
-    return raw == null ? fallback : (JSON.parse(raw) as T)
+    if (raw == null) return fallback
+    const parsed: unknown = JSON.parse(raw)
+    return parse ? parse(parsed) : (parsed as T)
   } catch {
     return fallback
   }
 }
 
-function write<T>(key: string, value: T) {
+function readValue<T>(key: string, fallback: T, parse?: (raw: unknown) => T): T {
+  if (memory.has(key)) return memory.get(key) as T
+  const value = readStorage(key, fallback, parse)
+  memory.set(key, value)
+  return value
+}
+
+function writeValue<T>(key: string, value: T) {
+  memory.set(key, value)
   try {
     window.localStorage.setItem(PREFIX + key, JSON.stringify(value))
   } catch {
-    // プライベートモードなどで保存できなくても動作は続ける
+    // プライベートモードなどで保存できなくてもメモリ上の状態で動作を続ける
   }
-  // 描画の途中で他の部品を更新しないよう、少し後で知らせる
-  queueMicrotask(() => window.dispatchEvent(new CustomEvent(LOCAL_EVENT, { detail: key })))
+  notify(key)
 }
 
-/** localStorage に保存される状態。保存できない環境ではメモリ上だけで動く */
-export function useStoredState<T>(key: string, fallback: T) {
-  const [value, setValue] = useState<T>(() => read(key, fallback))
+export function useStoredState<T>(key: string, fallback: T, parse?: (raw: unknown) => T) {
+  const fallbackRef = useRef(fallback)
+  fallbackRef.current = fallback
+  const parseRef = useRef(parse)
+  parseRef.current = parse
+
+  const [value, setValue] = useState<T>(() => readValue(key, fallback, parse))
+
   useEffect(() => {
+    const syncMemory = () => setValue(readValue(key, fallbackRef.current, parseRef.current))
     const onStorage = (e: StorageEvent) => {
-      if (e.key === PREFIX + key) setValue(read(key, fallback))
+      if (e.key !== PREFIX + key) return
+      const next = readStorage(key, fallbackRef.current, parseRef.current)
+      memory.set(key, next)
+      setValue(next)
     }
-    const onLocal = (e: Event) => {
-      if ((e as CustomEvent<string>).detail === key) setValue(read(key, fallback))
+
+    let subs = listeners.get(key)
+    if (!subs) {
+      subs = new Set()
+      listeners.set(key, subs)
     }
+    subs.add(syncMemory)
     window.addEventListener('storage', onStorage)
-    window.addEventListener(LOCAL_EVENT, onLocal)
     return () => {
+      subs.delete(syncMemory)
+      if (subs.size === 0) listeners.delete(key)
       window.removeEventListener('storage', onStorage)
-      window.removeEventListener(LOCAL_EVENT, onLocal)
     }
-    // fallback は初期値なので依存に入れない
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
+
   const update = useCallback(
     (next: T | ((prev: T) => T)) => {
-      setValue((prev) => {
-        const v = typeof next === 'function' ? (next as (p: T) => T)(prev) : next
-        write(key, v)
-        return v
-      })
+      const prev = readValue(key, fallbackRef.current, parseRef.current)
+      const v = typeof next === 'function' ? (next as (p: T) => T)(prev) : next
+      writeValue(key, v)
     },
     [key],
   )

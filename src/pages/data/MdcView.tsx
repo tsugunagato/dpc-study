@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useDataset, fmtPct, type LongDataset } from '@/lib/dataset'
 import { facilityTypes, type FacilityType } from '@/content/mdc'
 import { BarList } from '@/components/data/BarList'
@@ -10,9 +10,14 @@ type Row = { mdc: string; 施設類型: FacilityType; 年度: string; 構成比:
 export function MdcView() {
   const { data, error } = useDataset<LongDataset<Row>>('r6-mdc-composition')
   const [type, setType] = useState<FacilityType>('DPC標準病院群')
+  const { rows, mdcs, byKey } = useMemo(() => {
+    const r6 = data ? data.rows.filter((r) => r.年度 === '令和6年度') : []
+    const map = new Map<string, number>()
+    for (const r of r6) map.set(`${r.mdc}\0${r.施設類型}`, r.構成比)
+    return { rows: r6, mdcs: [...new Set(r6.map((r) => r.mdc))], byKey: map }
+  }, [data])
   if (error) return <LoadError message={error} />
   if (!data) return <Loading />
-  const rows = data.rows.filter((r) => r.年度 === '令和6年度')
   const items = rows
     .filter((r) => r.施設類型 === type)
     .map((r) => ({
@@ -22,8 +27,7 @@ export function MdcView() {
       value: r.構成比,
       display: fmtPct(r.構成比),
     }))
-  const mdcs = [...new Set(rows.map((r) => r.mdc))]
-  const get = (mdc: string, t: FacilityType) => rows.find((r) => r.mdc === mdc && r.施設類型 === t)?.構成比
+  const get = (mdc: string, t: FacilityType) => byKey.get(`${mdc}\0${t}`)
   return (
     <section>
       <p className="mb-3 text-[14px] leading-6 text-muted-foreground">

@@ -8,7 +8,8 @@ export function RegionView() {
   const { data, error } = useDataset<TableDataset>('r6-region-mdc')
   const prefs = useMemo(() => (data ? [...new Set(data.rows.map((r) => String(r[0])))] : []), [data])
   const [pref, setPref] = useState('東京')
-  const regions = useMemo(() => (data ? data.rows.filter((r) => r[0] === pref) : []), [data, pref])
+  const activePref = prefs.includes(pref) ? pref : (prefs[0] ?? '')
+  const regions = useMemo(() => (data ? data.rows.filter((r) => r[0] === activePref) : []), [data, activePref])
   const [region, setRegion] = useState<string | null>(null)
   if (error) return <LoadError message={error} />
   if (!data) return <Loading />
@@ -17,7 +18,8 @@ export function RegionView() {
   const items = row
     ? data.columns.slice(2).map((col, i) => {
         const code = col.replace('MDC', '')
-        const v = row[i + 2] as number | null
+        const raw = row[i + 2]
+        const v = typeof raw === 'number' ? raw : null
         return { key: col, sub: code, label: mdcNames[code] ?? col, value: v, display: fmtInt(v) }
       })
     : []
@@ -28,7 +30,7 @@ export function RegionView() {
       </p>
       <div className="mb-3 flex gap-2">
         <select
-          value={pref}
+          value={activePref}
           onChange={(e) => {
             setPref(e.target.value)
             setRegion(null)
@@ -46,8 +48,8 @@ export function RegionView() {
           aria-label="二次医療圏"
           className="h-11 min-w-0 flex-1 rounded-md border bg-card px-2 text-[15px]"
         >
-          {regions.map((r) => (
-            <option key={String(r[1])} value={String(r[1] ?? '')}>
+          {regions.map((r, i) => (
+            <option key={`${r[0]}-${r[1] ?? i}`} value={String(r[1] ?? '')}>
               {r[1] ?? '（医療圏なし）'}（{fmtInt(total(r))}件）
             </option>
           ))}

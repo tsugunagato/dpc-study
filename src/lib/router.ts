@@ -17,7 +17,7 @@ export function tabRootOf(path: string): TabRoot | null {
 }
 
 /** GitHub Pages では 404 を返さないためにハッシュルーティングを使う。例: #/files/yoshiki1 */
-export function currentPath(): string {
+function currentPath(): string {
   const h = window.location.hash.replace(/^#/, '')
   return h.startsWith('/') ? h : '/learn'
 }
