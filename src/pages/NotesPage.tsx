@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Check, ClipboardCopy, MessageCircleQuestion, Share, X } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
-import { useQuizProgress } from '@/lib/progress'
+import { drills } from '@/content/practice'
+import { usePracticeProgress } from '@/lib/srs'
 import { href } from '@/lib/router'
 import { cn } from '@/lib/utils'
 import {
@@ -43,7 +44,7 @@ async function copyText(text: string) {
 export function NotesPage() {
   const { notes, update, remove, markSent } = useNotes()
   const { misses, remove: removeMiss } = useSearchMisses()
-  const { state: quiz } = useQuizProgress()
+  const { strugglingIds } = usePracticeProgress()
   const [filter, setFilter] = useState<(typeof filters)[number]['id']>('unsent')
   const [done, setDone] = useState<'' | 'copied' | 'shared' | 'failed'>('')
 
@@ -52,9 +53,7 @@ export function NotesPage() {
     () => (filter === 'unsent' ? unsent : notes).slice().sort((a, b) => b.createdAt - a.createdAt),
     [notes, unsent, filter],
   )
-  const wrongQuiz = Object.entries(quiz)
-    .filter(([, r]) => !r.correct)
-    .map(([id]) => id)
+  const wrongQuiz = useMemo(() => strugglingIds(drills.map((d) => d.id)), [strugglingIds])
 
   const target = unsent.length ? unsent : notes
   const text = () => notesToMarkdown(target, misses, wrongQuiz)
@@ -188,9 +187,9 @@ export function NotesPage() {
 
       {wrongQuiz.length > 0 && (
         <section className="mt-10">
-          <h2 className="mb-1 border-b pb-2 text-[17px] font-bold">クイズで間違えたままの問題</h2>
+          <h2 className="mb-1 border-b pb-2 text-[17px] font-bold">演習で復習が必要な問題</h2>
           <p className="text-[13px] leading-6 text-muted-foreground">
-            {wrongQuiz.length}問。解き直して正解すると、ここから消えます。
+            {wrongQuiz.length}問。「今日の復習」で解き直して定着すると、ここから消えます。
           </p>
         </section>
       )}

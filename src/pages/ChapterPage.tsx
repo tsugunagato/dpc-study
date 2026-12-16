@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { ChevronRight, GraduationCap, MessageCircleQuestion, NotebookPen } from 'lucide-react'
 import { chapters, getChapter, getChapterPart } from '@/content/chapters'
-import { questions } from '@/content/quiz'
+import { drillsByChapter } from '@/content/practice'
 import { href } from '@/lib/router'
 import { PageHeader } from '@/components/PageHeader'
 import { Blocks } from '@/components/Blocks'
@@ -48,7 +48,7 @@ export function ChapterPage({ id, section }: { id: string; section?: string }) {
   const index = chapters.findIndex((c) => c.id === id)
   const part = getChapterPart(chapter.part)
   const next = chapters[index + 1]
-  const quizCount = questions.filter((q) => q.chapter === id).length
+  const drillCount = drillsByChapter(chapter.id).length
   return (
     <article>
       <PageHeader
@@ -108,11 +108,11 @@ export function ChapterPage({ id, section }: { id: string; section?: string }) {
             </a>
           </Button>
         )}
-        {quizCount > 0 && (
+        {drillCount > 0 && (
           <Button asChild size="lg">
             <a href={href(`/quiz/${id}`)}>
               <GraduationCap aria-hidden />
-              この章のクイズ（{quizCount}問）
+              この章の演習（{drillCount}問）
             </a>
           </Button>
         )}

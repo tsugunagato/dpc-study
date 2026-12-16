@@ -1,15 +1,15 @@
 import { ChevronRight, Database, NotebookPen } from 'lucide-react'
 import { useNotes } from '@/lib/notes'
 import { chapterParts, chapters } from '@/content/chapters'
-import { questions } from '@/content/quiz'
+import { drillsByChapter } from '@/content/practice'
 import { href } from '@/lib/router'
-import { useQuizProgress } from '@/lib/progress'
+import { usePracticeProgress } from '@/lib/srs'
 import { PageHeader } from '@/components/PageHeader'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 
 export function LearnIndex() {
-  const { correctCount } = useQuizProgress()
+  const { masteredCount } = usePracticeProgress()
   const { notes } = useNotes()
   const unsent = notes.filter((n) => !n.sentAt).length
   return (
@@ -47,8 +47,9 @@ export function LearnIndex() {
               </div>
               <ol className="space-y-3">
                 {partChapters.map(({ chapter: c, index: i }) => {
-                  const total = questions.filter((q) => q.chapter === c.id).length
-                  const done = correctCount(c.id)
+                  const chapterDrills = drillsByChapter(c.id)
+                  const total = chapterDrills.length
+                  const done = masteredCount(chapterDrills.map((d) => d.id))
                   return (
                     <li key={c.id}>
                       <a href={href(`/learn/${c.id}`)} className="block">
@@ -61,7 +62,7 @@ export function LearnIndex() {
                                   variant={done === total ? 'default' : 'secondary'}
                                   className="text-xs font-medium whitespace-nowrap tabular-nums"
                                 >
-                                  クイズ {done}/{total}
+                                  演習 {done}/{total}
                                 </Badge>
                               )}
                             </div>

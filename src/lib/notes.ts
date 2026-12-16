@@ -1,7 +1,8 @@
 import { useCallback } from 'react'
 import { useStoredState } from './storage'
 import { chapters } from '@/content/chapters'
-import { questions } from '@/content/quiz'
+import { findDrill } from '@/content/practice'
+import { drillHeadline } from '@/content/practiceTypes'
 import type { Block } from '@/content/types'
 
 const APP_VERSION: string = __APP_COMMIT__
@@ -159,8 +160,8 @@ function chapterLabel(chapterId: string) {
 
 export function placeLabel(a: NoteAnchor) {
   if (a.type === 'quiz') {
-    const q = questions.find((x) => x.id === a.questionId)
-    return `クイズ ${a.questionId}${q ? `「${cut(q.question, 30)}」` : ''}`
+    const d = findDrill(a.questionId)
+    return `演習 ${a.questionId}${d ? `「${cut(drillHeadline(d), 30)}」` : ''}`
   }
   return `${chapterLabel(a.chapterId)} › ${a.sectionHeading}`
 }
@@ -199,10 +200,10 @@ export function notesToMarkdown(notes: Note[], misses: SearchMiss[], wrongQuizId
     out.push(misses.map((m) => `- ${m.q}`).join('\n'), '')
   }
   if (wrongQuizIds.length) {
-    out.push(`## クイズで間違えたままの問題（${wrongQuizIds.length}問）`, '')
+    out.push(`## 演習で復習が必要な問題（${wrongQuizIds.length}問）`, '')
     for (const id of wrongQuizIds) {
-      const q = questions.find((x) => x.id === id)
-      out.push(`- ${id}${q ? `：${cut(q.question, 40)}` : ''}`)
+      const d = findDrill(id)
+      out.push(`- ${id}${d ? `：${cut(drillHeadline(d), 40)}` : ''}`)
     }
     out.push('')
   }

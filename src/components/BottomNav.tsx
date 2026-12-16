@@ -7,7 +7,7 @@ const tabs: readonly { to: TabRoot; label: string; icon: typeof BookOpen }[] = [
   { to: '/files', label: '図鑑', icon: Database },
   { to: '/search', label: '調べる', icon: Search },
   { to: '/data', label: 'データ', icon: ChartColumn },
-  { to: '/quiz', label: 'クイズ', icon: GraduationCap },
+  { to: '/quiz', label: '演習', icon: GraduationCap },
 ]
 
 export function BottomNav({ path }: { path: string }) {

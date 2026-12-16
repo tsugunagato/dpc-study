@@ -12,8 +12,9 @@ import { SearchPage } from '@/pages/SearchPage'
 import { SourcesPage } from '@/pages/SourcesPage'
 import { DecodePage } from '@/pages/DecodePage'
 import { DataPage } from '@/pages/DataPage'
-import { QuizIndex } from '@/pages/QuizIndex'
-import { QuizRun } from '@/pages/QuizRun'
+import { PracticeIndex } from '@/pages/PracticeIndex'
+import { PracticeRun } from '@/pages/PracticeRun'
+import { PracticeLab } from '@/pages/PracticeLab'
 import { Flashcards } from '@/pages/Flashcards'
 import { NotFound } from '@/pages/NotFound'
 import { NotesPage } from '@/pages/NotesPage'
@@ -33,7 +34,8 @@ function route(path: string) {
     case 'data':
       return <DataPage />
     case 'quiz':
-      return sub ? <QuizRun key={sub} chapter={sub} /> : <QuizIndex />
+      if (sub === 'lab') return <PracticeLab />
+      return sub ? <PracticeRun key={sub} target={sub} /> : <PracticeIndex />
     case 'cards':
       return <Flashcards />
     case 'notes':

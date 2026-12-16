@@ -42,7 +42,7 @@ export function Flashcards() {
         eyebrow="単語カード"
         title="用語を覚える"
         lead="カードをタップすると説明が表示されます。"
-        back={{ to: '/quiz', label: 'クイズ' }}
+        back={{ to: '/quiz', label: '演習' }}
       />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Button variant={onlyUnknown ? 'default' : 'outline'} size="sm" onClick={() => { setOnlyUnknown((v) => !v); setIndex(0); setFlipped(false) }}>
