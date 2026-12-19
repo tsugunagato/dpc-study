@@ -81,7 +81,7 @@ function calcInclusiveTotal(dpc: ValidDpc, days: number, totalKeisu: number) {
   const p1 = Math.round(dpc.pt1 * totalKeisu)
   const p2 = Math.round(dpc.pt2 * totalKeisu)
   const p3 = Math.round(dpc.pt3 * totalKeisu)
-  const totalPt = d1 * p1 + d2 * p2 + d3 * p3
+  const totalPt = Math.round((d1 * dpc.pt1 + d2 * dpc.pt2 + d3 * dpc.pt3) * totalKeisu)
   return { d1, d2, d3, over, p1, p2, p3, totalPt }
 }
 

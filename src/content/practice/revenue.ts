@@ -202,7 +202,7 @@ export const revenueDrills: readonly DrillItem[] = [
         '回復期リハ病棟や精神病棟はDPC対象外（出来高）ですが、ICUなどの急性期治療室は「包括＋特定入院料の上乗せ加算」です。混同しやすいポイントです。',
       'no-extra': 'ICUの濃い医療体制は通常の1日定額だけでは賄えないため、治療室の種類ごとに上乗せ加算が用意されています。',
     },
-    sources: [{ id: 'santeiTsuchi', page: '11〜13ページ' }],
+    sources: [{ id: 'santeiTsuchi', page: '9〜15ページ' }],
   },
   {
     id: 'rev-overview-bug',
@@ -232,9 +232,9 @@ export const revenueDrills: readonly DrillItem[] = [
       {
         id: 'keisu',
         label: '医療機関別係数の計算',
-        code: 'const billedPt = Math.round(dailyPt * hospitalKeisu)',
+        code: 'const dailyBilledPt = dailyPt * hospitalKeisu // 月の合計で四捨五入',
         isBug: false,
-        feedback: '1日あたりの包括点数は「診断群分類点数表の点数 × 医療機関別係数」で求めます（足し算ではありません）。',
+        feedback: '1日あたりの包括点数は「診断群分類点数表の点数 × 医療機関別係数」で求め、月の合計点数で小数点以下第1位を四捨五入します。',
       },
     ],
     fix: 'day <= day3 までは期間Ⅲとして包括計算し、day > day3 の日は包括計算から外して「出来高算定期間」として別集計に分岐させます。',
@@ -274,7 +274,7 @@ export const revenueDrills: readonly DrillItem[] = [
       },
     ],
     fix: '7日以内の関連再入院では前回の入院日数を引き継ぎ、起算日は初回入院日として続きの日数で期間Ⅰ・Ⅱ・Ⅲを判定します。',
-    sources: [{ id: 'santeiTsuchi', page: '15ページ' }],
+    sources: [{ id: 'santeiTsuchi', page: '16〜18ページ' }],
   },
   {
     id: 'rev-overview-classify-outside',
@@ -298,7 +298,7 @@ export const revenueDrills: readonly DrillItem[] = [
         '24時間以内の死亡症例は通常の入院経過と医療資源の投入が大きく異なるため、DPC包括ではなく出来高算定のルールになっています。',
       'short-stay': '短期滞在手術等基本料は白内障や大腸ポリープなど定められた日帰り・短期手術の定額料であり、24時間以内死亡とは無関係です。',
     },
-    sources: [{ id: 'santeiTsuchi', page: '11〜13ページ' }],
+    sources: [{ id: 'santeiTsuchi', page: '2ページ' }],
   },
   {
     id: 'rev-overview-recall-settingd',
@@ -317,7 +317,7 @@ export const revenueDrills: readonly DrillItem[] = [
     answer:
       '厚労大臣が定める高額な新規薬剤を使う患者（五号告示）はDPC対象外として出来高で算定します。また、高額薬剤や処置が初日に集中する一部DPCでは「点数設定方式D」により入院期間Ⅰの点数を高く設定して賄います。',
     pitfall: '「DPC対象病院では高額な薬を使うと必ず病院が大赤字になる」とは限らず、五号告示の出来高除外や点数設定方式Dなどの安全弁があります。',
-    sources: [{ id: 'santeiTsuchi', page: '11〜15ページ' }],
+    sources: [{ id: 'santeiTsuchi', page: '2ページ' }, { id: 'chuikyoR5Dpc', page: '79ページ' }],
   },
   {
     id: 'rev-overview-design-outside-wards',
@@ -337,8 +337,8 @@ export const revenueDrills: readonly DrillItem[] = [
     ],
     requiredIds: ['kaifukuki', 'seishin', 'chiken'],
     explanation:
-      '回復期リハ病棟・精神病棟・療養病棟・緩和ケア病棟や、治験・臓器移植・労災などの患者はDPC包括の対象外です。一方、ICU入室中は「包括＋加算上乗せ」、一般病棟での手術患者も「包括＋手術のみ出来高」でDPC対象のままです。',
-    sources: [{ id: 'santeiTsuchi', page: '11〜13ページ' }],
+      '回復期リハ病棟・精神病棟・療養病棟・緩和ケア病棟や、治験・臓器移植・労災などの患者はDPC包括の対象外です。一方、ICU入室中は「包括＋加算上乗せ」、一般病棟での手術患者も「包括＋手術・麻酔など出来高項目は別算定」でDPC対象のままです。',
+    sources: [{ id: 'santeiTsuchi', page: '2〜3、8〜9ページ' }],
   },
 
   // =========================================================================
@@ -367,7 +367,7 @@ export const revenueDrills: readonly DrillItem[] = [
         '「入院の契機となった傷病名」は入院のきっかけを残す別枠です。入院後に重い合併症が起きてそちらに資源を集中した場合、DPC分類の基準にはなりません。',
       main: '入院時の診断で固定するのではなく、退院時の振り返りで決める「医療資源を最も投入した傷病名」がDPC分類の決定キーになります。',
     },
-    sources: [{ id: 'codingText', page: '10〜14ページ' }, ...spec('47ページ')],
+    sources: [{ id: 'codingText', page: '14〜15、19ページ' }, ...spec('72、79〜80ページ')],
   },
   {
     id: 'rev-coding-bug',
@@ -403,7 +403,7 @@ export const revenueDrills: readonly DrillItem[] = [
       },
     ],
     fix: '14桁の切り出しは、[0..6]疾患・[6..7]病態・[7..8]年齢等・[8..10]手術です。続く[10..11]処置1・[11..12]処置2・[12..13]副傷病・[13..14]重症度等へ直します。',
-    sources: [{ id: 'codingText', page: '6〜8ページ' }],
+    sources: [{ id: 'codingText', page: '8〜9ページ' }],
   },
   {
     id: 'rev-coding-recall',
@@ -423,7 +423,7 @@ export const revenueDrills: readonly DrillItem[] = [
     answer:
       '入院のきっかけと、結果的に最も医療資源を使った病気が食い違うことがあるためです。両者のズレを追うことで、入院中の合併症の発生傾向や、コーディングの妥当性を分析できます。',
     pitfall: '「医療資源病名」だけを見て入院理由と決めつけると、入院後に発症した合併症を入院目的と取り違えます。',
-    sources: [{ id: 'codingText', page: '10〜14ページ' }],
+    sources: [{ id: 'codingText', page: '14〜15ページ' }],
   },
   {
     id: 'rev-coding-classify-comorbid',
@@ -448,7 +448,7 @@ export const revenueDrills: readonly DrillItem[] = [
         '「入院時併存症」は、入院する前からすでに持っていた持病（この例では2型糖尿病）を記録する枠です。入院後に起きた肺炎は別枠になります。',
       trigger: '「入院の契機となった傷病名」は入院の直接のきっかけである大腿骨骨折です。',
     },
-    sources: [{ id: 'codingText', page: '10〜14ページ' }, ...spec('47ページ')],
+    sources: [{ id: 'codingText', page: '14〜15、22ページ' }, ...spec('79〜80ページ')],
   },
   {
     id: 'rev-coding-bug-digit-meaning',
@@ -484,7 +484,7 @@ export const revenueDrills: readonly DrillItem[] = [
       },
     ],
     fix: '9〜14桁目の意味をラベル化するときは、必ず「先頭6桁の疾患コード × 桁の値」をキーに電子点数表（定義テーブル）を引いて表示します。',
-    sources: [{ id: 'codingText', page: '6〜9ページ' }],
+    sources: [{ id: 'codingText', page: '9ページ' }],
   },
   {
     id: 'rev-coding-recall-ccp',
@@ -530,7 +530,7 @@ export const revenueDrills: readonly DrillItem[] = [
       kcode: 'Kコードは医科点数表の「手術」の区分番号で、様式1やDPC定義テーブルで使いますが、検査や処置を含む明細行の共通キーは9桁の診療行為コードです。',
       sy7: '数字7桁はレセ電用の「傷病名コード」です（未コード化傷病名は 0000999）。',
     },
-    sources: [{ id: 'icdAbc' }, { id: 'rezeKiroku' }, ...spec('47、191ページ')],
+    sources: [{ id: 'icdAbc' }, { id: 'rezeKiroku' }, ...spec('72、79、192、204〜207ページ')],
   },
 
   // =========================================================================
@@ -558,7 +558,7 @@ export const revenueDrills: readonly DrillItem[] = [
       target: 'DPC対象病院はDPC/PDPSの包括評価で請求する病院です。この病院は出来高請求なので該当しません。',
       prep: 'DPC準備病院は将来DPC対象病院へ参加するために準備している病院です。データ提出加算だけの出来高病院とは区別されます。',
     },
-    sources: [{ id: 'r6Summary', page: '2〜4ページ' }, { id: 'sankaTsuchi', page: '1〜3ページ' }],
+    sources: [{ id: 'r6Summary', page: '1ページ' }, { id: 'sankaTsuchi', page: '1〜3ページ' }],
   },
   {
     id: 'rev-hospitals-bug',
@@ -595,7 +595,7 @@ export const revenueDrills: readonly DrillItem[] = [
       },
     ],
     fix: '包括収益や係数シミュレーションの対象は「DPC対象病院（係数告示の別表第一〜第三に載る病院）」に絞り、出来高の提出病院と明確に分けます。',
-    sources: [{ id: 'r6Summary', page: '2〜4ページ' }, { id: 'keisuKokuji' }],
+    sources: [{ id: 'r6Summary', page: '1ページ' }, { id: 'keisuKokuji' }],
   },
   {
     id: 'rev-hospitals-recall',
@@ -672,6 +672,6 @@ export const revenueDrills: readonly DrillItem[] = [
     answer:
       '量では「1か月あたりデータ数90以上」と「データ／病床比 0.875以上」が求められます。質では「部位不明・詳細不明コード10％未満」「様式間矛盾1％未満」「未コード化傷病名2％未満」の3基準があり、下回るとDPC制度からの退出対象になります。',
     pitfall: '「1度DPC対象病院になればずっと維持できる」わけではなく、データ数やコーディング品質が基準割れすると退出リスクが生じます。',
-    sources: [{ id: 'sankaTsuchi' }, { id: 'kobetsuR8' }],
+    sources: [{ id: 'sankaTsuchi', page: '1〜3ページ' }, { id: 'chuikyoR6Dpc', page: '3ページ' }],
   },
 ]

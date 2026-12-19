@@ -1,7 +1,7 @@
 import type { Source, SourceId } from './types'
 
 /** 確認日。資料を見直したら更新する */
-export const CHECKED_AT = '2026年12月13日'
+export const CHECKED_AT = '2026年12月19日'
 
 export const sources: Source[] = [
   {
