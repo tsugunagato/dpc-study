@@ -588,7 +588,8 @@ export const terms: Term[] = [
     term: '行為点数',
     reading: 'こういてんすう',
     category: 'データ',
-    definition: 'EF統合ファイルのE由来の行に入る、一連の行為の点数。レセプトで請求した点数と同じで、包括項目や持参薬では0になる。',
+    definition:
+      'EF統合ファイルのE由来行（000）に入る、一連の行為の出来高換算点数（査定前）。特定入院料などの入院料に包括される項目や持参薬では0になる。',
     sources: spec('192ページ'),
     fileId: 'ef-nyuin',
   },
@@ -596,7 +597,8 @@ export const terms: Term[] = [
     term: '出来高実績点数',
     reading: 'できだかじっせきてんすう',
     category: 'データ',
-    definition: 'EF統合ファイルのF由来の行に入る、出来高で算定したと仮定した場合の点数。包括される項目にも点数が入る。',
+    definition:
+      'EF統合ファイルのF由来行（001〜）に入る、出来高で算定したと仮定した場合の点数。入院料包括項目や持参薬にも出来高換算点数が入る。',
     sources: spec('194ページ'),
     fileId: 'ef-nyuin',
   },
@@ -604,7 +606,8 @@ export const terms: Term[] = [
     term: '円・点区分',
     reading: 'えん・てんくぶん',
     category: 'データ',
-    definition: '値が円単位か点単位かを示す1桁の区分。薬剤料・材料料などは円で記録される。',
+    definition:
+      '値が円単位（1）か点単位（0）かを示す1桁の区分。F由来の薬剤料・材料料のほか、E由来の食事療養費（データ区分97）や先進医療も円になる。',
     sources: spec('192ページ'),
     fileId: 'ef-nyuin',
   },
